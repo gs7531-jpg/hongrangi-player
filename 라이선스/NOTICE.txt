@@ -1,0 +1,48 @@
+﻿틀음 — 오픈소스 구성요소 고지
+
+이 프로그램은 아래 오픈소스 소프트웨어를 수정 없이(엔진) 또는 설정·스크립트를 더해 배포합니다.
+각 구성요소의 원본 소스 코드는 아래 주소에서 받을 수 있습니다.
+
+1) mpv 미디어 플레이어 (엔진: HongrangiEngine.exe, HongrangiEngine.com, d3dcompiler_43.dll, mpv\fonts.conf)
+   - 라이선스: GPL v2 이상 (이 Windows 빌드는 GPL 구성요소를 포함하므로 전체가 GPL 조건을 따릅니다)
+   - 소스: https://github.com/mpv-player/mpv  (빌드 커밋 2a4eb8067c, 2026-09-25)
+   - Windows 빌드 스크립트: https://github.com/shinchiro/mpv-winbuild-cmake  (릴리스 20260925)
+   - 실행 파일 이름을 HongrangiEngine.exe 로 바꾸고, 실행 파일 안의 아이콘과 버전 정보(리소스)만 틀음 것으로
+     바꿨습니다. 프로그램 코드는 수정하지 않았습니다.
+
+2) uosc (화면 컨트롤: portable_config\scripts\uosc, portable_config\fonts)
+   - 라이선스: LGPL v2.1   소스: https://github.com/tomasklaen/uosc  (5.13.0)
+   - 한국어 번역 파일(intl\ko.json)을 추가했습니다.
+
+3) thumbfast (탐색 미리보기: portable_config\scripts\thumbfast.lua)
+   - 라이선스: MPL 2.0   소스: https://github.com/po5/thumbfast
+
+4) autoload.lua (폴더 내 다음 파일 자동 재생)
+   - mpv 저장소 TOOLS/lua/autoload.lua (mpv 라이선스)
+
+4-1) 글꼴 Song Myung (portable_config\fonts: SongMyung-Regular.ttf)
+   - 라이선스: SIL Open Font License 1.1 (OFL-SongMyung.txt)   소스: https://github.com/google/fonts (ofl/songmyung)
+   - 수정하지 않고 그대로 넣었습니다. 열기 화면·안내 글자와 설치·제거 화면에 씁니다.
+
+5) 틀음 자체 파일
+   - 설정(mpv.conf, input.conf, script-opts), hongrangi*.lua, 실행기(HongrangiPlayer.exe), 파일 선택 창(HongrangiPicker.exe),
+     설치·제거 프로그램, 아이콘. 소스는 휴대용 배포본의 src 폴더에 있습니다. GPL v2 이상으로 배포합니다.
+
+라이선스 전문 (이 폴더에 함께 들어 있음)
+- GPL-2.0.txt, GPL-3.0.txt : mpv 엔진과 이 빌드에 포함된 GPL 라이브러리 (일부 구성요소는 GPL v3 조건)
+- LGPL-2.1.txt             : uosc 및 엔진에 포함된 LGPL 라이브러리
+- MPL-2.0.txt              : thumbfast
+- OFL-SongMyung.txt : 위 글꼴
+
+대응 소스 코드 제공
+- 엔진 바이너리는 위 1)의 커밋과 빌드 스크립트 릴리스(20260925)로 만들어진 공개 빌드를 그대로 쓰며,
+  그 빌드에 들어간 모든 라이브러리의 버전과 소스 위치는 빌드 저장소의 같은 릴리스에 기록돼 있습니다.
+- 엔진 대응 소스 묶음(1.2.5와 1.2.6은 같은 엔진):
+  https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.2.5/hongrangi-player-1.2.5-engine-source.tar
+  (1,155,786,240바이트, SHA-256 C22F962366C8C046412D5F65ACF80A5736D7C1E19E52D195877120532392BFFE)
+- 요청 창구: https://github.com/gs7531-jpg/hongrangi-player/issues
+- 위 주소를 쓸 수 없는 경우, 이 배포본을 받은 날로부터 3년 동안 배포자에게 요청하면
+  이 배포본의 엔진에 대응하는 전체 소스 코드를 실비(매체·전송 비용) 이하로 제공합니다 (GPL v2 §3(b)).
+- 틀음 자체 파일의 소스는 휴대용 배포본(HongrangiPlayer-<버전>-Portable.zip)의 src 폴더와 portable_config 에 그대로 들어 있습니다.
+
+이 프로그램은 어떤 보증도 없이 제공됩니다 (GPL v2 §11-12).
