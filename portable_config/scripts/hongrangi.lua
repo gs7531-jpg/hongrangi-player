@@ -21,82 +21,65 @@ local HELP = {
     {'Ctrl + O', '파일 열기 (여러 개 가능)'}, {'Ctrl + Shift + O', '폴더 열기'}, {'Ctrl + U', '주소 붙여넣기'}, {'F2 / F3', '재생목록 / 폴더 탐색'},
     {'오른쪽 클릭', '전체 메뉴'}, {'F5', '재생목록 저장·열기'} }},
   {'북마크 · 설정', {
-    {'F6', '장면 북마크 목록'}, {'Ctrl + B', '지금 위치 북마크 추가'}, {'F4', '단축키 설정'} }},
+    {'F6', '장면 북마크 목록'}, {'Ctrl + B', '지금 위치 북마크 추가'}, {'F4', '단축키 설정'}, {'F8', '빠른 조절'} }},
 }
 
+local page=1
 local function render_help()
-  local w, h = mp.get_osd_size()
-  if not w or w == 0 then return end
-  local a = assdraw.ass_new()
-  -- layout is designed at 980x700 and scaled down to fit any window (no clipping in small windows)
-  local ROW, HEAD, GAP, TOP, PAD = 27, 36, 22, 82, 34
-  local function col_height(secs)
-    local hh = 0
-    for _, i in ipairs(secs) do hh = hh + HEAD + #HELP[i][2] * ROW + GAP end
-    return hh
+  local w,h=mp.get_osd_size()
+  if not w or w<=1 or h<=1 then return end
+  local a=assdraw.ass_new()
+  local k=math.min((w-14)/516,(h-14)/454,1.55)
+  if k<=0 then return end
+  local x,y=(w-516*k)/2,(h-454*k)/2
+  local function rect(ax,ay,bx,by,c,r)
+    a:new_event();a:pos(x,y)
+    a:append('{\\an7\\bord0\\shad0\\blur0\\1c&H'..c..'&}')
+    a:draw_start();a:round_rect_cw(ax*k,ay*k,bx*k,by*k,r*k);a:draw_stop()
   end
-  local left, right = { 1, 3 }, { 2, 4, 5 }
-  local design_w = 980
-  local design_h = TOP + math.max(col_height(left), col_height(right)) + 10
-  -- keep clear of the control bar and timeline at the bottom (shown while paused)
-  local reserve = math.min(h * 0.30, 120)
-  local avail_h = h - reserve - h * 0.04
-  local k = math.min(1.0, (w * 0.94) / design_w, avail_h / design_h)
-  local bw, bh = design_w * k, design_h * k
-  local x0, y0 = (w - bw) / 2, h * 0.02 + (avail_h - bh) / 2
-  local function fs(n) return string.format('\\fs%.1f', n * k) end
-  -- 홍랑 「한복」 색(BGR): 먹 12151C · 상아 DBEAF4 · 진홍 1C1E9B · 금 2C7BA4 · 상아 72% A3AEB7
-  a:new_event(); a:append('{\\an7\\pos(0,0)\\bord0\\4a&HFF&\\blur0\\shad0\\1c&H12151C&\\1a&H10&}')
-  a:draw_start(); a:rect_cw(x0, y0, x0 + bw, y0 + bh); a:draw_stop()
-  -- 위쪽 먹빛 띠: 상아 제품 이름(송명) + 오른쪽 끝 「깃」(상아 사선 띠 + 진홍 가장자리) + 아래에 진홍 가는 선, 금 1px 선
-  local bandh, cl = 66 * k, 3 * k
-  a:new_event(); a:append('{\\an7\\pos(0,0)\\bord0\\4a&HFF&\\blur0\\shad0\\1c&H1C1E9B&}')
-  a:draw_start(); a:rect_cw(x0, y0 + bandh, x0 + bw, y0 + bandh + cl); a:draw_stop()
-  a:new_event(); a:append('{\\an7\\pos(0,0)\\bord0\\4a&HFF&\\blur0\\shad0\\1c&H2C7BA4&}')
-  a:draw_start(); a:rect_cw(x0, y0 + bandh + cl, x0 + bw, y0 + bandh + cl + 1); a:draw_stop()
-  local slant, wv, wc = 22 * k, 24 * k, 7 * k
-  local fx = x0 + bw - slant - wv - wc
-  a:new_event(); a:append('{\\an7\\pos(0,0)\\bord0\\4a&HFF&\\blur0\\shad0\\1c&HDBEAF4&}')
-  a:draw_start(); a:move_to(fx + slant, y0); a:line_to(fx + slant + wv, y0); a:line_to(fx + wv, y0 + bandh); a:line_to(fx, y0 + bandh); a:draw_stop()
-  a:new_event(); a:append('{\\an7\\pos(0,0)\\bord0\\4a&HFF&\\blur0\\shad0\\1c&H1C1E9B&}')
-  a:draw_start(); a:move_to(fx + slant + wv, y0); a:line_to(x0 + bw, y0); a:line_to(fx + wv + wc, y0 + bandh); a:line_to(fx + wv, y0 + bandh); a:draw_stop()
-  a:new_event(); a:pos(x0 + PAD * k, y0 + 14 * k)
-  a:append('{\\an7\\fnSong Myung' .. fs(30) .. '\\b0\\1c&HDBEAF4&\\bord0\\4a&HFF&\\blur0}틀음 {\\fnMalgun Gothic\\1c&HA3AEB7&' .. fs(18) .. '}단축키  ·  F1 또는 Esc로 닫기')
-  local col_w = (design_w - 2 * PAD) / 2
-  for c, secs in ipairs({ left, right }) do
-    local sx = x0 + (PAD + (c - 1) * col_w) * k
-    local y = TOP
-    for _, i in ipairs(secs) do
-      local sec = HELP[i]
-      a:new_event(); a:pos(sx, y0 + y * k)
-      a:append('{\\an7\\fnMalgun Gothic' .. fs(19) .. '\\b1\\1c&HDBEAF4&\\bord0\\4a&HFF&\\blur0}' .. sec[1])
-      -- 절 제목 아래 금 가는 선
-      a:new_event(); a:append('{\\an7\\pos(0,0)\\bord0\\4a&HFF&\\blur0\\shad0\\1c&H2C7BA4&\\1a&H60&}')
-      a:draw_start(); a:rect_cw(sx, y0 + (y + HEAD - 6) * k, sx + (col_w - 24) * k, y0 + (y + HEAD - 6) * k + math.max(1, k)); a:draw_stop()
-      y = y + HEAD
-      for _, row in ipairs(sec[2]) do
-        a:new_event(); a:pos(sx, y0 + y * k)
-        a:append('{\\an7\\fnMalgun Gothic' .. fs(17) .. '\\b1\\1c&HDBEAF4&\\bord0\\4a&HFF&\\blur0}' .. row[1] .. '{\\b0\\1c&HA3AEB7&}   ' .. row[2])
-        y = y + ROW
-      end
-      y = y + GAP
-    end
+  local function label(ax,ay,t,size,c,align,bold)
+    a:new_event();a:pos(x+ax*k,y+ay*k)
+    a:append(string.format('{\\an%d\\bord0\\shad0\\blur0\\fnMalgun Gothic\\fs%.1f\\b%d\\1c&H%s&}%s',align or 4,size*k,bold and 1 or 0,c,t))
   end
-  overlay.res_x, overlay.res_y = w, h
-  overlay.data = a.text
-  overlay:update()
+  local light,dim,accent='E8F6FF','CAB9AB','77AAFF'
+  rect(0,0,516,454,'1D1410',14)
+  label(24,32,'단축키    /    '..HELP[page][1],23,light,4,true)
+  label(486,32,page..'   /   '..#HELP,17,accent,6,true)
+  for i,row in ipairs(HELP[page][2]) do
+    local top=65+33*(i-1)
+    if i%2==1 then rect(16,top,500,top+32,'362B21',5) end
+    label(28,top+16,row[1],17,accent,4,true)
+    label(242,top+16,row[2],17.5,light)
+  end
+  label(26,425,'←  →   분류 이동         1 ~ 5   바로 가기         Esc   닫기',16,dim)
+  overlay.res_x,overlay.res_y,overlay.z=w,h,4500
+  overlay.data=a.text;overlay:update()
 end
-
+local function show(n)
+  page=(n-1)%#HELP+1
+  render_help()
+end
+local function close_help()
+  if not help_on then return end
+  help_on=false
+  overlay:remove()
+  for _,key in ipairs({'ESC','LEFT','RIGHT','1','2','3','4','5','MBTN_LEFT'}) do
+    mp.remove_key_binding('hr-help-'..key)
+  end
+end
 local function toggle_help()
-  help_on = not help_on
-  if help_on then
-    render_help()
-    mp.add_forced_key_binding('ESC', 'hongrangi-help-close', function() if help_on then toggle_help() end end)
-  else
-    overlay:remove()
-    mp.remove_key_binding('hongrangi-help-close')
-  end
+  if help_on then close_help();return end
+  mp.commandv('script-message-to','hongrangi_quick','close-quick')
+  help_on=true;show(1)
+  local function bind(key,fn) mp.add_forced_key_binding(key,'hr-help-'..key,fn) end
+  bind('ESC',close_help)
+  bind('MBTN_LEFT',close_help)
+  bind('LEFT',function() show(page-1) end)
+  bind('RIGHT',function() show(page+1) end)
+  for i=1,#HELP do bind(tostring(i),function() show(i) end) end
 end
+mp.register_script_message('close-help',close_help)
+mp.register_event('start-file',close_help)
 mp.add_key_binding(nil, 'help', toggle_help)
 mp.observe_property('osd-dimensions', 'native', function() if help_on then render_help() end end)
 
@@ -156,7 +139,7 @@ mp.observe_property('ab-loop-a', 'native', function(_, v)
   if v ~= 'no' and v ~= nil and (b == 'no' or b == nil) then mp.osd_message('구간 반복: 시작점 A 지정', 1.2) end
 end)
 mp.observe_property('ab-loop-b', 'native', function(_, v)
-  if v ~= 'no' and v ~= nil then mp.osd_message('구간 반복: A ↔ B 반복 중  (L 한 번 더 누르면 해제)', 1.8)
+  if v ~= 'no' and v ~= nil then mp.osd_message('구간 반복: A ↔ B 반복 중  (역슬래시로 해제)', 1.8)
   elseif mp.get_property_native('ab-loop-a') == 'no' then end
 end)
 mp.observe_property('sub-delay', 'number', function(_, v)
@@ -165,4 +148,3 @@ end)
 mp.observe_property('audio-delay', 'number', function(_, v)
   if v and math.abs(v) > 0.0001 then mp.osd_message(string.format('소리 싱크 %+.2f초', v), 1) end
 end)
-

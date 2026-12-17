@@ -33,7 +33,7 @@ local function clean(text)
   text = text:gsub('[\r\n]+', ' ')
   text = text:gsub('<[Bb][Rr]%s*/?>', '\n')
   text = text:gsub('<[^>]*>', '')
-  text = text:gsub('&[Nn][Bb][Ss][Pp];', ' '):gsub('&[Ll][Tt];', '<'):gsub('&[Gg][Tt];', '>')
+  text = text:gsub('&[Nn][Bb][Ss][Pp];', ' '):gsub('&#0*160;', ' '):gsub('&#[Xx]0*[Aa]0;', ' '):gsub('&[Ll][Tt];', '<'):gsub('&[Gg][Tt];', '>')
              :gsub('&[Qq][Uu][Oo][Tt];', '"'):gsub('&#39;', "'"):gsub('&[Aa][Mm][Pp];', '&')
   local lines = {}
   for line in (text .. '\n'):gmatch('([^\n]*)\n') do
@@ -101,8 +101,8 @@ local function to_srt(cues)
   for i, c in ipairs(cues) do
     if c.text ~= '' then
       local nxt = cues[i + 1]
-      -- like the engine: the last line stays until the video ends (6 h is longer than any video)
-      local stop = nxt and nxt.start or (c.start + 21600000)
+      -- Preserve explicit boundaries. Limit only an unterminated final cue.
+      local stop = nxt and nxt.start or (c.start + 6000)
       if stop > c.start then
         n = n + 1
         out[#out + 1] = string.format('%d\r\n%s --> %s\r\n%s\r\n', n, ms_to_srt(c.start), ms_to_srt(stop), c.text:gsub('\n', '\r\n'))
@@ -121,7 +121,11 @@ local function sibling_smis(path)
   for _, d in ipairs(dirs) do
     for _, f in ipairs(utils.readdir(d, 'files') or {}) do
       local lf = lower(f)
-      if (lf:match('%.smi$') or lf:match('%.sami$')) and lf:sub(1, #base) == base then
+      local stem = lf:gsub('%.sami$', ''):gsub('%.smi$', '')
+      local suffix = stem:sub(#base + 1)
+      -- Do not load episode 10 with episode 1. Allow delimited language suffixes.
+      if stem ~= lf and stem:sub(1,#base) == base and
+        (suffix == '' or suffix:match('^[%s%._%-%[%({]')) then
         hits[#hits + 1] = utils.join_path(d, f)
       end
     end
@@ -133,6 +137,10 @@ end
 local tmp = os.getenv('TEMP') or os.getenv('TMP') or '.'
 
 -- convert one .smi and add its language tracks; flag 'auto' (startup) or 'select' (user loaded it)
+local temporary = {}
+mp.register_event('shutdown', function()
+  for p in pairs(temporary) do os.remove(p) end
+end)
 local converted = {}   -- smi path -> converted .srt of its first track, reset per file
 mp.register_event('start-file', function() converted = {} end)
 
@@ -156,10 +164,10 @@ local function add_smi(smi, flag)
   for _, cls in ipairs(order) do
     local srt, n = to_srt(classes[cls])
     if n > 0 then
-      local out = utils.join_path(tmp, string.format('hongrangi-%s-%s.srt', hash(smi), (cls:gsub('[^%w]', ''))))
+      local out = utils.join_path(tmp, string.format('hongrangi-%s-%s-%s.srt', mp.get_property('pid'), hash(smi), hash(cls)))
       local f = io.open(out, 'wb')
       if f then
-        f:write(srt); f:close()
+        f:write(srt); f:close(); temporary[out] = true
         local lang, lname = lang_of(cls)
         if not lang then
           -- no language class: Hangul in CP949 (lead 0xB0-0xC8) or UTF-8 (0xEA-0xED) means Korean

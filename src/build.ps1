@@ -3,7 +3,7 @@
 #   dist\틀음-<버전>-휴대용.zip 설치 없이 압축만 풀어서 쓰는 판 (소스 src 포함)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
-$ver  = '1.5.3'
+$ver  = '1.6.0'
 $b    = $PSScriptRoot
 $app  = Join-Path $root 'app'
 $dist = Join-Path $root 'dist'
