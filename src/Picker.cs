@@ -92,8 +92,20 @@ static class Picker {
 
   [STAThread]
   static int Main(string[] args) {
-    Application.EnableVisualStyles();
     string mode = args.Length > 0 ? args[0].ToLowerInvariant() : "sub";
+    // This mode returns before Forms initialization. Accept a literal absolute
+    // directory argument, including a redirected Documents share.
+    if (mode == "playlist-dir") {
+      if (args.Length != 2) return 2;
+      try {
+        string path = args[1].Replace('/', '\\');
+        if (!(path.StartsWith(@"\\") || (path.Length >= 3 && char.IsLetter(path[0]) &&
+               path[1]==':' && path[2]=='\\')) || path.StartsWith(@"\\.\") || path.StartsWith(@"\\?\")) return 2;
+        Directory.CreateDirectory(Path.GetFullPath(path));
+        return 0;
+      } catch { return 3; }
+    }
+    Application.EnableVisualStyles();
     string start = args.Length > 1 && Directory.Exists(args[1]) ? args[1] : null;
     // 글자 입력 창 (1.3.0): 한글 입력기(IME)를 쓰는 Windows 표준 텍스트 상자
     //   HongrangiPicker.exe text "<제목>" "<안내 문구>" "<처음 값>"   확인 = 값을 UTF-8 로 표준 출력(끝 줄바꿈 없음), 종료 코드 0 / 취소 = 1

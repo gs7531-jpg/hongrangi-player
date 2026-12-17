@@ -1,50 +1,58 @@
-# Playback checks · 1.6 preview
+# 틀음 1.6.0 재생·설치 시험
 
-[Source tested](https://github.com/gs7531-jpg/hongrangi-player/tree/7f2eb2cc3d204635b99075000cba27f3395f5cb9) · [Portable build](../README.md#preview) · [Report a different result](https://github.com/gs7531-jpg/hongrangi-player/issues/new/choose)
+[시험한 소스](https://github.com/gs7531-jpg/hongrangi-player/tree/v1.6.0) · [Windows 배포 파일](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0) · [빌드 및 시험 명령](../README.md#build) · [다른 결과 제보](https://github.com/gs7531-jpg/hongrangi-player/issues/new/choose)
 
-## 확인 결과
+2026년 12월 18일 Windows 11 Home x64, Core i5-14600KF, GeForce RTX 4070 한 대에서 확인했습니다. 새 폴더에 푼 배포본과 합성 미디어를 사용하고 설정과 창을 분리했습니다. 소리는 가상 장치, 메모리 또는 파일로 보냈습니다. 실제 스피커, HDR 디스플레이, 광학 드라이브, VR 헤드셋과 Windows 관리자 승인 화면은 시험하지 않았습니다.
 
-Windows 11 Home 한 대에서 합성 시험 영상을 사용했습니다. 안정판과 미리보기를 서로 다른 폴더에서 실행했습니다. 소리를 출력하지 않아 음질과 실제 입 모양 동기화는 평가하지 않았습니다.
+**기능 시험 75개 시나리오의 세부 검사 1,316건 중 첫 실행에서 1,314건이 통과했습니다. 나머지 2건은 재시험에서 통과했습니다.** 기본 조작 등 677건, 추가 형식과 상태 전환 등 517건, 격리한 설치판 재생 122건입니다. 창 크기나 파일이 다르면 같은 조작도 별도로 세고 같은 조건의 재시험은 중복 집계하지 않았습니다.
 
-| Check | Result |
+두 건 모두 4K 60fps 영상으로 바꿀 때의 표시 누락이었습니다. 다른 창에서 북마크를 시험하는 동안 약 5.25초씩 재생한 두 구간에서 88프레임과 149프레임이 빠졌습니다. 최초 실행 당시 PC 부하는 측정하지 않아 원인을 확정하지 못했습니다.
+
+같은 파일을 H.264 720p → 4K 60fps → VP9 720p → 같은 4K 60fps → 처음 720p 순으로 다시 열었습니다. 720p는 약 0.6초씩, 4K는 약 5.25초씩 재생했습니다. 4K 구간마다 재생 시각이 4.95초 넘게 전진하고 표시 누락이 2프레임 이하면 통과입니다. 같은 배포본으로 단독 실행 3회와 다른 창의 북마크 시험을 병행한 3회를 측정하니 12구간 모두 표시 누락이 없었습니다. 다른 프로그램의 부하는 통제하지 못했습니다.
+
+## 내려받은 소스에서 확인하기
+
+[README의 PowerShell 명령](../README.md#build)을 순서대로 실행합니다. 매번 새 폴더를 지정하세요. 설치 시나리오를 시험할 때는 실제 설치 폴더나 개인 파일을 사용하지 마세요.
+
+| 공개 시험 | 이 PC에서 확인한 항목 |
 | --- | --- |
-| Rebuilt preview, 960 × 540 | 27 of 27 assertions passed |
-| Rebuilt preview, 480 × 300 | 26 of 26 passed. The coordinate-specific plus button check was only run at 960 × 540. |
-| 1.5.3 plus the public preview configuration, 960 × 540 | 27 of 27 passed |
-| Portable launcher, 1120 × 630 | A synthetic file played. F8 changed speed and subtitle delay. After stopping, removing the recent entry cleared the list. The home footer stayed readable. |
-| Format smoke tests | Playback time advanced for H.264/AAC in MP4, HEVC/AAC in MKV, VP9/Opus in WebM and standalone FLAC. |
+| [Smoke.ps1](../tests/Smoke.ps1) | 휴대용 실행 파일 4개의 원본 이름과 버전, CP949 변환과 재생 검사 21건. 한글 자막, 비슷한 회차명, 반복, 시간 이동, 싱크 기억, 설정 초기화, 특수문자가 든 경로와 완료한 파일을 지정 시각에서 한 번만 시작하는 동작을 확인했습니다. |
+| [Subtitles.ps1](../tests/Subtitles.ps1) | 텍스트 자막 16건. 8 MiB와 그보다 1바이트 큰 파일, 20,001행 입력을 포함합니다. `-ProbeVoices`를 붙여 Windows 한국어·영어 음성의 메모리 합성과 빈 문자열·길이 제한도 확인했습니다. |
+| [AudioSeek.ps1](../tests/AudioSeek.ps1) | FFmpeg의 libmp3lame으로 고정 시드의 MP3를 만듭니다. 48 kHz에서 1.25초로 이동한 뒤 다섯 구간의 40 ms 신호를 연속 디코딩한 소리와 대조합니다. 수정 전 첫 구간 상관계수 0.3832, 수정 후 다섯 구간 모두 1.0000이었습니다. 통과 기준은 0.995입니다. |
+| [Install.ps1](../tests/Install.ps1) | 같은 소스와 설치 내용으로 관리자 권한이 필요 없는 시험용 실행기를 빌드합니다. 다른 프로그램의 설치 목록 거부, 설치, 잠금으로 인한 업데이트 실패와 복구, 재설치, 제거를 시험합니다. Windows 등록과 바로가기 생성은 건너뜁니다. |
 
-The counts repeat many checks at two sizes. They are not counts of independent users or distinct features. Playback used mpv gpu-next on an isolated Windows desktop with audio routed to the null output. Input events were sent inside the player. F1, F2 and F7 were checked visually. Long playback, audio devices, HDR, network streams, the installer, other GPUs and a head-to-head comparison with another player remain untested.
+## 직접 확인할 수 있는 동작
 
-## Repeat the subtitle checks
+| 순서 | 기대 결과 |
+| --- | --- |
+| 한글·영어 자막을 가진 영상에서 Alt+D로 두 번째 자막을 고르고 Alt+V, V를 차례로 누릅니다. | 주 자막은 아래, 보조 자막은 위에 표시됩니다. 보조 자막만 또는 둘 다 숨길 수 있습니다. |
+| 외부 텍스트 자막이 있을 때 Alt+E에서 Ctrl+F로 찾고 Enter로 이동합니다. 자막이 보이면 Alt+R을 두 번 누릅니다. | 선택한 대사로 이동하고 해당 문장의 반복을 시작한 뒤 해제합니다. |
+| Alt+T로 주 자막 읽기를 켠 뒤 일시정지하고 다음 파일로 이동합니다. | 일시정지하면 읽기를 멈추고 다음 파일에서는 읽기가 꺼집니다. |
+| 재생 중 F8을 열고 창을 좁혔다가 넓힙니다. | 작은 창에서는 조절 페이지를 넘길 수 있고 넓은 기본 화면에서는 영상과 자막을 옆에서 확인할 수 있습니다. |
+| Ctrl+B로 장면을 표시하고 파란 표식으로 이동합니다. 이어서 F5에서 재생목록을 저장하고 다시 엽니다. | 장면의 시각과 목록 순서가 유지됩니다. 같은 이름으로 저장하면 번호가 붙습니다. 없는 파일은 건너뜁니다. |
+| 2:1 단안 파노라마에서 Ctrl+Alt+V를 누른 뒤 Alt를 누르고 끌거나 Alt+Shift+방향키로 돌립니다. | 시야가 움직이고 0으로 정면에 돌아옵니다. 다음 영상은 일반 화면으로 열립니다. |
+| F10으로 1 kHz 대역을 ±6 dB 조절하고 평탄하게 되돌립니다. | 생성한 1 kHz 신호의 평균 레벨은 원본 −25.5 dB, +6 dB 설정 −19.5 dB, −6 dB 설정 −31.5 dB였습니다. |
+| 일반 영상, 4K 60fps, WebM을 차례로 전환합니다. | 지원 환경에서는 GPU 출력기를 유지하고 다음 파일에서 해당 파일에 맞는 디코더 설정이 적용됩니다. [전환 조건과 해제 방법](../GUIDE.en.md#troubleshooting-and-rollback)을 참고하세요. |
 
-1. Put a 13-second movie named `Film 1.mp4` in a disposable folder. Save this UTF-8 sample as `Film 1.smi`.
+## 성능 및 호환성
 
-```html
-<SAMI><BODY>
-<SYNC Start=0><P Class=KRCC>여름의 끝<P Class=ENCC>Summer
-<SYNC Start=2200><P Class=KRCC>마지막 장면<P Class=ENCC>Goodbye
-</BODY></SAMI>
-```
+아래 수치는 배포 전 내부 시험의 관찰값입니다. 위의 공개 시험 스크립트는 이 중 일부만 자동화합니다.
 
-2. Put a second subtitle named `Film 10.smi` next to it with a different Korean line. The stable version loaded that unrelated track here. The preview should offer exactly the two languages for Film 1. The Korean text should read **여름의 끝** at 1 s, **마지막 장면** at 3 s and be empty at 9.5 s.
-3. Try a single Korean cue with a clear marker at 10 s. It should still be visible at 8 s. Test a CP949 Korean SAMI file and a UTF-8 SRT separately. For automated seeks, wait for playback-restart before sampling the subtitle.
-4. Pause and check that the transport does not cover the text. In F8 use the arrows to change each of the seven rows, then 0 to reset it. On a small window step through the pages. Try the speed plus button on a normal window. Set A near 2 s, B near 4 s and clear both with backslash.
+- 480×300, 720×405, 960×540, 1280×720, 620×800 창으로 표시와 조작을 확인했습니다. 시험 범위는 기능마다 다릅니다.
+- 소리 없는 H.264 720p24, VP9 720p24, HEVC 1080p24 10비트, H.264 2160p24·60을 각각 세 번 재생했습니다. 재생 신호 후 약 5.25초에 멈춘 뒤 오른쪽 키를 눌렀을 때 15회 모두 10초 이동했습니다. 이 15회의 초기 구간에서 엔진이 보고한 표시 누락은 0프레임이었습니다.
+- 같은 4K 60fps 파일을 1280×720 창에서 열었을 때 1.6.0-preview.2의 초기 표시 누락은 0, 2, 57프레임이었습니다. 정식판은 0, 0, 0프레임이었습니다. 일부 파일은 CPU로 디코딩하여 CPU 사용량이 늘 수 있습니다.
+- 틀음 엔진을 직접 연 15회에서 창 제목에 파일명이 보이기까지의 중앙값은 0.291초였습니다. 첫 측정 5.166초도 포함했습니다. 별도로 새 폴더 세 곳에 ZIP을 풀고 실행기로 같은 영상을 열었습니다. 재생 준비 신호까지 처음에는 1.964~2.685초, 다시 열 때는 0.772~0.868초가 걸렸습니다. 실제 모니터에 첫 화면이 보이는 시각은 측정하지 않았습니다.
+- AVI, WMV, MPEG-TS, MOV, MP4, AV1 WebM, MP3, AAC·ALAC M4A, Ogg Vorbis, WAV, FLAC을 확인했습니다. MPEG-2/AC-3 VOB 파일과 한글 챕터가 있는 MKV도 재생했습니다.
+- 48 kHz 신호를 일곱 가지 음향 설정으로 8초씩 출력했습니다. 큰 소리 구간의 평균 레벨은 원본 −5.9 dB에서 야간 모드 −20.0 dB로 바뀌었습니다. 오디오 파일의 1.25초 지점에서 WAV·FLAC·MP3는 기준 표본과 일치했습니다. M4A는 한 표본 일찍, Ogg Vorbis는 96표본(2 ms) 늦게 시작했습니다.
+- 단안 2:1 파노라마 두 개에서 앞뒤, 좌우, 위아래를 확인했습니다. 일반 재생 화면의 해당 영역과 360° 화면 중앙의 24×24픽셀 평균값을 비교했습니다. 12개 위치에서 RGB 채널별 최대 차이는 0~255 범위에서 0.16이었습니다.
+- 설치·제거 도구를 포함한 응용 프로그램 6개의 Windows 파일 속성을 확인했습니다. 1.5.3 배포 파일을 사용한 업그레이드에서 잠금으로 교체가 실패한 뒤 82개 파일의 해시가 유지됐습니다. 잠금을 푼 뒤 86개 설치 파일의 해시와 관리 목록 89개 경로를 대조했습니다. 설치 목록에 없는 시험 문서와 설정은 제거 후에도 남았습니다.
 
-## Short 4K comparison
+## 한 시간 연속 재생
 
-The same machine used an i5-14600KF and RTX 4070. With FFmpeg installed, these commands create synthetic inputs in an empty directory.
+혼합 파일 10개를 엔진 하나로 23회 반복했습니다. 영상 207건과 오디오 전용 FLAC 23건을 합친 **230건 모두 파일 끝까지 재생됐습니다.** 길이 합계는 3,680.713초, 전환을 포함한 경과 시간은 3,696.023초였습니다.
 
-```text
-ffmpeg -f lavfi -i testsrc2=s=1280x720:r=24:d=13 -f lavfi -i sine=frequency=350:duration=13 -c:v libx264 -crf 22 -preset ultrafast -threads 3 -c:a aac "Film 1.mp4"
-ffmpeg -i "Film 1.mp4" -t 4 -c:a aac -vf scale=3840x2160 -c:v libx264 -threads 4 -preset ultrafast -crf 26 ultra.mp4
-```
+약 0.25초마다 엔진의 누락 수를 확인하고 파일별 최댓값을 합산했습니다. 표시 누락은 11번째 한글 이름 MP4에서 12프레임, 83번째 H.264 4K 60fps에서 1프레임이었습니다. 디코딩 누락은 0프레임이었습니다. 11번째 파일에서 음성·영상 시각 차이가 최대 524 ms였고 동기 경고가 한 번 발생했습니다. 약 5초마다 확인한 PC 전체 GPU 사용률은 736개 표본 중 252개에서 95% 이상이었습니다. 당시 부하와 누락 간의 인과관계는 확인하지 못했습니다.
 
-Load the 3840 × 2160, 24 fps clip three times per build at 960 × 540. Compare mpv's `frame-drop-count` and `hwdec-current` at playback time 2.875 s, with `--ao=null --mute=yes` and no resume. This counter measures presentation drops.
+해당 MP4를 기본, 절전, 소프트웨어 디코딩으로 각각 세 번씩 순서를 바꿔 다시 확인했습니다. 이 9회에서는 표시·디코딩 누락이 없었고 최대 음성·영상 시각 차이는 약 14 ms였습니다. 같은 문제가 생기면 Tab으로 통계를 확인하고 Ctrl+H로 가속을 바꾸거나 Shift+B로 후처리를 줄여 보세요. Shift+N은 절전 모드를 해제합니다.
 
-| Build | Decoder observed | Dropped frames in trials 1, 2, 3 |
-| --- | --- | --- |
-| 1.5.3 | d3d11va | 42, 42, 41 |
-| 1.6 preview | software | 0, 0, 0 |
-
-The preview changes both decoding and post-processing. This short test does not isolate their contributions or predict results on other systems. The CPU path can use more power. See [the selection rule](../GUIDE.en.md#troubleshooting-and-rollback) and use Ctrl + H to compare on your hardware.
+문제를 제보할 때는 파일 형식, 동작 순서, 기대한 동작과 실제 동작을 알려 주세요. 경로, 자막 원문, 계정 정보와 전체 로그는 제외하세요.

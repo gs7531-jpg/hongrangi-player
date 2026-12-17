@@ -6,23 +6,34 @@ local help_on = false
 local overlay = mp.create_osd_overlay('ass-events')
 
 local HELP = {
-  {'재생', {
+  {'재생과 이동', {
     {'Space', '재생 / 일시정지'}, {'Enter · 더블클릭', '전체 화면'}, {'← / →', '10초 이동'},
-    {'Ctrl / Shift + ← →', '1분 / 5분 이동'}, {', / .', '한 프레임'}, {'PgUp / PgDn', '이전 / 다음 파일'},
-    {'[  ]  ＼', '구간 반복 시작 / 끝 / 해제'}, {'Alt + [ ] { }', '구간 반복 1프레임씩 조정'}, {'Q · Ctrl+W', '종료 (위치 기억)'}, {'Shift+Q', '그냥 종료'} }},
-  {'배속 · 소리', {
-    {'C / X / Z', '빠르게 / 느리게 / 원래대로'}, {'↑ / ↓ · 휠', '볼륨'}, {'M', '음소거'}, {'F7', '소리 고르기 (EQ · 대사 · 밤)'},
-    {'Ctrl + ↑ / ↓ · ?', '소리 싱크 · 초기화'} }},
-  {'자막 · 화면', {
-    {'> / < · /', '자막 빠르게 / 느리게 · 초기화'}, {'Alt + ↑ / ↓', '자막 위치'}, {'Alt + = / -', '자막 크기'},
-    {'V', '자막 보이기 / 숨기기'}, {'Ctrl + E', '스크린샷'}, {'A', '화면 비율'}, {'Tab', '재생 정보'},
-    {'Ctrl + Enter', '화면 채우기'}, {'Shift + B / N', '절전 / 고화질 모드'} }},
-  {'열기', {
+    {'Ctrl / Shift + ← →', '1분 / 5분 이동'}, {'G', '시간 입력 · ±초 이동'}, {', / .', '한 프레임 이동'}, {'PgUp / PgDn', '이전 / 다음 파일'},
+    {'[  ]  ＼', '구간 반복 시작 / 끝 / 해제'}, {'Alt + [ ] { }', '구간 양끝을 한 프레임씩 조정'}, {'Q · Ctrl+W', '종료 (위치 기억)'} }},
+  {'배속과 소리', {
+    {'C / X / Z', '빠르게 / 느리게 / 원래대로'}, {'↑ / ↓ · 휠', '볼륨'}, {'M', '음소거'}, {'F7', '소리 고르기 · 대사 · 밤에 보기'},
+    {'F10','10밴드 이퀄라이저'}, {'Ctrl + ↑ / ↓ · ?', '소리 싱크 · 초기화'}, {'F8', '배속 · 소리 · 화면 조절'},
+    {'F9 → 소리', '오디오 트랙 · 출력 장치'}, {'F10에서 ← → / ↑ ↓', '주파수 선택 / 세기 조절'}, {'F10에서 0 · Ctrl + S','한 밴드 초기화 · 설정 저장'} }},
+  {'자막 맞추기', {
+    {'Alt + S / Alt + O', '자막 선택 / 자막 파일 열기'}, {'V', '자막 보이기 / 숨기기'}, {'Alt + ← / →', '0.1초 빠르게 / 느리게'},
+    {'> / < · /', '0.5초 빠르게 / 느리게 · 초기화'}, {'Alt + ↑ / ↓', '자막 위치'}, {'Alt + = / -', '자막 크기'},
+    {'Ctrl + Alt + S', '이 영상의 싱크 기억'}, {'Alt + D / Alt + V', '보조 자막 선택 / 표시 전환'},
+    {'Ctrl + Alt + ← / →', '보조 자막 싱크'}, {'Ctrl + Alt + /', '보조 자막 싱크 초기화'} }},
+  {'파일과 목록', {
     {'Ctrl + O', '파일 열기 (여러 개 가능)'}, {'Ctrl + Shift + O', '폴더 열기'}, {'Ctrl + U', '주소 붙여넣기'}, {'F2 / F3', '재생목록 / 폴더 탐색'},
-    {'오른쪽 클릭', '전체 메뉴'}, {'F5', '재생목록 저장·열기'} }},
-  {'북마크 · 설정', {
-    {'F6', '장면 북마크 목록'}, {'Ctrl + B', '지금 위치 북마크 추가'}, {'F4', '단축키 설정'}, {'F8', '빠른 조절'} }},
+    {'F5', '재생목록 저장 · 열기'}, {'Ctrl + J', '최근 재생 관리'}, {'Ctrl + Shift + J','목록 숨기기 · 기록 중단'},
+    {'F6 / Ctrl + B', '북마크 목록 / 추가'}, {'재생 막대 위 파란 표식', '저장한 장면으로 이동'}, {'오른쪽 클릭', '전체 메뉴'} }},
+  {'화면과 도구', {
+    {'F4 / F9', '단축키 설정 / 재생 도구'}, {'P / Ctrl + T','미니 모드 / 항상 위'}, {'A / R', '화면 비율 / 90도 회전'}, {'Ctrl + F6~F10', '비율 선택'},
+    {'+ / − / 0','화면 확대 · 축소 · 원래대로'},{'Alt + Shift + 방향키','확대한 화면 · 360° 시야 이동'}, {'Ctrl + Enter / Ctrl + R','화면 채우기 / 화면 설정 초기화'},
+    {'Tab · Ctrl + H', '재생 정보 · 하드웨어 가속'}, {'Ctrl + Alt + H', '4K 화질 설정 복원'}, {'Shift+B / Shift+N','절전 / 고화질 모드'} }},
+  {'자막과 화면 도구', {
+    {'Alt + E', '자막 탐색기'}, {'Ctrl + F', '탐색기에서 대사 찾기'}, {'↑ / ↓ · Enter', '대사 선택 · 해당 시점으로'},
+    {'Ctrl + , / .', '이전 / 다음 대사'}, {'Alt + R', '현재 대사 반복 · 해제'}, {'Ctrl + E', '자막 포함 화면 저장'},
+    {'Ctrl + Shift + E', '자막 없는 원본 화면 저장'}, {'Ctrl + G','연속 저장 · 이미지 형식 선택'},
+    {'Alt + T','주 자막 읽기 · 이 파일만'}, {'Ctrl + Alt + V','360° 보기 · Alt로 드래그'} }},
 }
+local helpHits,hot={},nil
 
 local page=1
 local function render_help()
@@ -43,37 +54,77 @@ local function render_help()
   end
   local light,dim,accent='E8F6FF','CAB9AB','77AAFF'
   rect(0,0,516,454,'1D1410',14)
-  label(24,32,'단축키    /    '..HELP[page][1],23,light,4,true)
-  label(486,32,page..'   /   '..#HELP,17,accent,6,true)
+  helpHits={}
+  local function chip(id,ax,ay,width,t,on)
+    helpHits[#helpHits+1]={id=id,x=x+ax*k,y=y+ay*k,r=x+(ax+width)*k,b=y+(ay+34)*k}
+    rect(ax,ay,ax+width,ay+34,on and accent or (hot==id and '624D3B' or '3A2E23'),7)
+    label(ax+width/2,ay+17,t,id=='edit' and 15 or 19,on and '1D1410' or light,5,true)
+  end
+  label(24,32,'단축키    /    '..HELP[page][1],22,light,4,true)
+  label(448,32,'Esc',15,dim,6)
+  chip('exit',463,15,37,'×')
   for i,row in ipairs(HELP[page][2]) do
     local top=65+33*(i-1)
     if i%2==1 then rect(16,top,500,top+32,'362B21',5) end
     label(28,top+16,row[1],17,accent,4,true)
     label(242,top+16,row[2],17.5,light)
   end
-  label(26,425,'←  →   분류 이동         1 ~ 5   바로 가기         Esc   닫기',16,dim)
+  chip('prev',16,407,37,'‹')
+  for i=1,#HELP do chip(i,16+43*i,407,37,tostring(i),i==page) end
+  chip('next',317,407,37,'›')
+  chip('edit',369,407,131,'단축키 설정  F4')
   overlay.res_x,overlay.res_y,overlay.z=w,h,4500
   overlay.data=a.text;overlay:update()
 end
 local function show(n)
   page=(n-1)%#HELP+1
+  mp.set_property_number("user-data/teureum/help-page",page)
   render_help()
 end
 local function close_help()
   if not help_on then return end
-  help_on=false
+  help_on=false;hot=nil;helpHits={}
+  mp.set_property_number("user-data/teureum/help-page",0)
+  if mp.get_property_native("user-data/teureum/panel")=="help" then mp.set_property_native("user-data/teureum/panel",false) end
   overlay:remove()
-  for _,key in ipairs({'ESC','LEFT','RIGHT','1','2','3','4','5','MBTN_LEFT'}) do
+  for _,key in ipairs({'ESC','LEFT','RIGHT','1','2','3','4','5','6','MBTN_LEFT','WHEEL_UP','WHEEL_DOWN','MBTN_RIGHT','MBTN_LEFT_DBL'}) do
     mp.remove_key_binding('hr-help-'..key)
   end
+end
+local function helpAt()
+  local m=mp.get_property_native('mouse-pos')
+  if not m or not m.hover then return end
+  for _,b in ipairs(helpHits) do
+    if m.x>=b.x and m.x<=b.r and m.y>=b.y and m.y<=b.b then return b.id end
+  end
+end
+mp.observe_property('mouse-pos','native',function()
+  if not help_on then return end
+  local id=helpAt()
+  if id~=hot then hot=id;render_help() end
+end)
+local function clickHelp()
+  local id=helpAt()
+  if id=='next' then show(page+1)
+  elseif id=='prev' then show(page-1)
+  elseif type(id)=='number' then show(id)
+  elseif id=='edit' then close_help();mp.commandv('script-binding','hongrangi_keys/settings')
+  else close_help() end
 end
 local function toggle_help()
   if help_on then close_help();return end
   mp.commandv('script-message-to','hongrangi_quick','close-quick')
+  mp.commandv('script-message-to','uosc','close-menu')
+  mp.commandv('script-message-to','hongrangi_tools','close-jump')
+  mp.set_property('user-data/teureum/panel','help')
   help_on=true;show(1)
   local function bind(key,fn) mp.add_forced_key_binding(key,'hr-help-'..key,fn) end
   bind('ESC',close_help)
-  bind('MBTN_LEFT',close_help)
+  bind('MBTN_LEFT',clickHelp)
+  bind('MBTN_RIGHT',close_help)
+  bind('MBTN_LEFT_DBL',function()end)
+  bind('WHEEL_UP',function()show(page-1)end)
+  bind('WHEEL_DOWN',function()show(page+1)end)
   bind('LEFT',function() show(page-1) end)
   bind('RIGHT',function() show(page+1) end)
   for i=1,#HELP do bind(tostring(i),function() show(i) end) end

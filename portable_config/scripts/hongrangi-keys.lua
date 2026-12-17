@@ -91,6 +91,51 @@ local function parse_line(line, no)
   return e
 end
 
+-- A user file from an older release replaces the entire default input file.
+-- Merge new controls in memory. Only an explicit F4 edit writes the merged file.
+local function extend(doc)
+  local default=read_all(DEFAULT_PATH)
+  if not default then return end
+  local have,used,legacy={},{},nil
+  for _,e in ipairs(doc.entries) do
+    have[e.cmd]=true
+    if e.key then
+      local key=norm(e.key)
+      if key=='g' and not used[key] and e.cmd=='script-binding uosc/flash-timeline' then legacy=e
+      elseif key=='g' then legacy=false end
+      used[key]=true
+    end
+  end
+  for _,line in ipairs(doc.lines) do
+    local k=line:match('^%s*(%S+)%s+ignore%s*$') or line:match('^%s*(%S+)%s+ignore%s+#')
+    if k then used[norm(k)]=true;if k=='g' then legacy=false end end
+  end
+  local jump='script-binding hongrangi_tools/jump'
+  if legacy and not have[jump] then
+    -- The former timeline has been retired. Do not replace custom G actions.
+    legacy.cmd=jump;legacy.menu='이동 > 시간 입력';legacy.inherited=true
+    doc.lines[legacy.line]='g               '..jump..'             #! '..legacy.menu
+    have[jump]=true
+  end
+  for _,raw in ipairs(split_lines(default)) do
+    local e=parse_line(raw,#doc.lines+1)
+    if e and e.key and e.cmd:find('^script%-binding hongrangi_[%w_]+/') and not have[e.cmd] then
+      local k=norm(e.key)
+      if used[k] then
+        -- Leave a conflicting action unbound so F4 can still edit it.
+        raw=raw:gsub('^%s*%S+','_',1)
+        if not e.menu then raw='#~ '..raw end
+        e=parse_line(raw,#doc.lines+1)
+      end
+      e.inherited=true
+      doc.lines[#doc.lines+1]=raw
+      doc.entries[#doc.entries+1]=e
+      have[e.cmd]=true
+      if e.key then used[k]=true end
+    end
+  end
+end
+
 local function load_active()
   local text, from_user = read_all(USER_PATH), true
   if not text then text, from_user = read_all(DEFAULT_PATH), false end
@@ -100,6 +145,7 @@ local function load_active()
     local e = parse_line(line, i)
     if e then doc.entries[#doc.entries + 1] = e end
   end
+  if from_user then extend(doc) end
   return doc
 end
 
@@ -423,17 +469,11 @@ mp.register_script_message('keys-confirm', function(answer) confirm(answer == 'y
 mp.register_script_message('keys-reset-all', reset_all)
 mp.register_script_message('keys-reset-one', function(cmd) local e = by_cmd(cmd); if e then reset_one(e.line) end end)
 
--- 이전 판에서 만든 내 단축키 파일은 기본 파일을 대신하므로 1.3.0 의 새 기능 키(F4 단축키 설정·F5·F6·Ctrl+B)가 없다.
--- 그 파일에 같은 명령이나 같은 키가 없을 때만, 이번 실행 동안 기본 키를 걸어 준다 (파일은 건드리지 않음).
-mp.add_timeout(0.2, function()
-  if not read_all(USER_PATH) then return end
-  local doc, defs = load_active(), load_default_entries()
-  if not doc or not defs then return end
-  local have_cmd, have_key = {}, {}
-  for _, e in ipairs(doc.entries) do have_cmd[e.cmd] = true; if e.key then have_key[norm(e.key)] = true end end
-  for _, d in ipairs(defs) do
-    if d.key and d.cmd:find('^script%-binding hongrangi_[bkp]%a+/') and not have_cmd[d.cmd] and not have_key[norm(d.key)] then
-      mp.commandv('keybind', d.key, d.cmd)
-    end
+-- New bindings are applied after the active input file has loaded.
+mp.add_timeout(.2,function()
+  local doc=load_active()
+  if not doc or not doc.from_user then return end
+  for _,e in ipairs(doc.entries) do
+    if e.inherited and e.key then live(e.key,e.cmd) end
   end
 end)

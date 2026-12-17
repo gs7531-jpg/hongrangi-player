@@ -1,7 +1,7 @@
 -- 홍랑이 플레이어: SMI(SAMI) 자막을 직접 읽어 SRT로 바꿔 불러온다.
 -- 이유: 엔진의 SAMI 디코더는 한국 SMI에 흔한 '자막 지우기' 줄(&nbsp;)마다 오류를 남기고,
 --       여러 언어(KRCC/ENCC)가 든 SMI를 한 트랙으로 섞는다. 여기서는 언어별 트랙으로 나눈다.
--- 인코딩은 바꾸지 않는다: CP949면 CP949 그대로, UTF-8이면 UTF-8 그대로 쓰고, 엔진이 sub-codepage로 읽는다.
+-- CP949와 UTF-8은 원래의 바이트를 유지하고 BOM이 있는 UTF-16은 UTF-8로 바꾼다.
 -- (CP949의 둘째 바이트는 0x41 이상이라 '<' '>' '&' 와 겹치지 않으므로 바이트 단위 처리로 안전하다.)
 local mp = require 'mp'
 local utils = require 'mp.utils'
@@ -10,15 +10,49 @@ local function lower(s) return (s:gsub('%u', string.lower)) end
 -- the engine reports external files with normalized separators, so compare paths loosely
 local function same_file(a, b) return a ~= nil and b ~= nil and lower((a:gsub('/', '\\'))) == lower((b:gsub('/', '\\'))) end
 
-local function read_file(p)
-  local f = io.open(p, 'rb'); if not f then return nil end
-  local d = f:read('*a'); f:close(); return d
+-- mpv handles CP949 and UTF-8 SRT. Convert BOM-marked UTF-16 before scanning
+-- SAMI's ASCII markup. Limit the in-memory working set on malformed input.
+local function codepoint(n)
+  if n<128 then return string.char(n) end
+  if n<2048 then return string.char(192+math.floor(n/64),128+n%64) end
+  if n<65536 then return string.char(224+math.floor(n/4096),128+math.floor(n/64)%64,128+n%64) end
+  return string.char(240+math.floor(n/262144),128+math.floor(n/4096)%64,128+math.floor(n/64)%64,128+n%64)
 end
 
-local function hash(s)
-  local h = 5381
-  for i = 1, #s do h = (h * 33 + s:byte(i)) % 4294967296 end
-  return string.format('%08x', h)
+local function normalize_bytes(d)
+  local bom=d:sub(1,2)
+  if bom~='\255\254' and bom~='\254\255' then return d end
+  if #d%2~=0 then return nil end
+  local le=bom=='\255\254'
+  local out,t,hi={},{}
+  local function emit(n)
+    t[#t+1]=codepoint(n)
+    if #t==1024 then out[#out+1]=table.concat(t);t={} end
+  end
+  for i=3,#d,2 do
+    local a,b=d:byte(i,i+1)
+    local n=le and a+b*256 or a*256+b
+    if hi then
+      if n>=56320 and n<=57343 then
+        n=65536+(hi-55296)*1024+n-56320
+      else emit(65533) end
+      hi=nil
+    end
+    if n>=55296 and n<=56319 then hi=n
+    elseif n>=56320 and n<=57343 then emit(65533)
+    elseif n~=0 then emit(n) end
+  end
+  if hi then emit(65533) end
+  out[#out+1]=table.concat(t)
+  return table.concat(out)
+end
+local function read_file(p)
+  local f=io.open(p,'rb')
+  if not f then return end
+  local d=f:read(8388609)
+  f:close()
+  if not d or #d>8388608 then return end
+  return normalize_bytes(d)
 end
 
 local function ms_to_srt(ms)
@@ -54,7 +88,7 @@ local function parse_smi(data)
     if not s then break end
     local tag = low:sub(s, e)
     local start = tonumber(tag:match('start%s*=%s*["\']?(%-?%d+)'))
-    if start then syncs[#syncs + 1] = { s = s, e = e, start = start } end
+    if start and start<360000000 and #syncs<150000 then syncs[#syncs + 1] = { s = s, e = e, start = start } end
     pos = e + 1
   end
   local classes, order = {}, {}
@@ -78,6 +112,7 @@ local function parse_smi(data)
       end
       found = true
       local cls = lbody:sub(ps, pe):match('class%s*=%s*["\']?([%w_%-]+)') or '_'
+      if not classes[cls] and #order>=32 then error('too many languages') end
       local ns = lbody:find('<p[%s>]', pe + 1)
       local seg = body:sub(pe + 1, (ns or #body + 1) - 1)
       if not classes[cls] then classes[cls] = {}; order[#order + 1] = cls end
@@ -112,37 +147,77 @@ local function to_srt(cues)
   return table.concat(out, '\r\n'), n
 end
 
-local function sibling_smis(path)
-  local dir, file = utils.split_path(path)
-  local base = lower(file:gsub('%.[^%.]+$', ''))
-  local hits = {}
-  local dirs = { dir }
-  for sub in (mp.get_property('sub-file-paths') or ''):gmatch('[^,;]+') do dirs[#dirs + 1] = utils.join_path(dir, sub) end
-  for _, d in ipairs(dirs) do
-    for _, f in ipairs(utils.readdir(d, 'files') or {}) do
-      local lf = lower(f)
-      local stem = lf:gsub('%.sami$', ''):gsub('%.smi$', '')
-      local suffix = stem:sub(#base + 1)
-      -- Do not load episode 10 with episode 1. Allow delimited language suffixes.
-      if stem ~= lf and stem:sub(1,#base) == base and
-        (suffix == '' or suffix:match('^[%s%._%-%[%({]')) then
-        hits[#hits + 1] = utils.join_path(d, f)
+local function siblings(path)
+  local dir,file=utils.split_path(path)
+  local base=lower((file:gsub('%.[^%.]+$','')))
+  local hits,extra,seen={},{},{}
+  local dirs={dir}
+  local exact=mp.get_property('sub-auto')=='exact'
+  -- Keep the engine's exact and language matches, then add delimited names
+  -- such as "Episode 1 [ko].srt". Never match "Episode 10" for "Episode 1".
+  local function identify(s) return lower((s:gsub('/','\\'))) end
+  for _,tr in ipairs(mp.get_property_native('track-list') or {}) do
+    if tr['external-filename'] then seen[identify(tr['external-filename'])]=true end
+  end
+  local native={srt=true,ass=true,ssa=true,vtt=true}
+  for sub in (mp.get_property('sub-file-paths') or ''):gmatch('[^,;]+') do
+    dirs[#dirs+1]=utils.join_path(dir,sub)
+  end
+  for _,d in ipairs(dirs) do
+    for _,f in ipairs(utils.readdir(d,'files') or {}) do
+      local lf=lower(f)
+      local stem,ext=lf:match('^(.*)%.([%a%d]+)$')
+      local sami=ext=='smi' or ext=='sami'
+      if (sami or (exact and native[ext])) and stem:sub(1,#base)==base then
+        local suffix=stem:sub(#base+1)
+        local filePath=utils.join_path(d,f)
+        local id=identify(filePath)
+        if not seen[id] and (suffix=='' or (suffix:match('^[%s%._%-%[%({]') and
+            not suffix:match('^[%s%._%-%[%({]+%d'))) then
+          seen[id]=true
+          if sami then hits[#hits+1]=filePath
+          elseif suffix~='' then
+            local tag=suffix:match('([%a]+)') or ''
+            local lang=({ko='ko',kor='ko',kr='ko',ja='ja',jpn='ja',jp='ja',en='en',eng='en',zh='zh',chi='zh',cn='zh'})[tag]
+            extra[#extra+1]={path=filePath,lang=lang or '',title=f}
+          end
+        end
       end
     end
   end
   table.sort(hits)
-  return hits
+  table.sort(extra,function(a,b) return a.path<b.path end)
+  return hits,extra
 end
 
 local tmp = os.getenv('TEMP') or os.getenv('TMP') or '.'
 
 -- convert one .smi and add its language tracks; flag 'auto' (startup) or 'select' (user loaded it)
-local temporary = {}
-mp.register_event('shutdown', function()
-  for p in pairs(temporary) do os.remove(p) end
-end)
-local converted = {}   -- smi path -> converted .srt of its first track, reset per file
-mp.register_event('start-file', function() converted = {} end)
+local temporary,converted={},{}
+local generation,serial=0,0
+local function clearTemporary()
+  -- Only release our own converted files. A viewer can still have one open
+  -- on Windows, so retry at the next transition and again on shutdown.
+  for p in pairs(temporary) do
+    if os.remove(p) or not utils.file_info(p) then temporary[p]=nil end
+  end
+end
+local function changeFile()
+  generation=generation+1
+  converted={}
+  clearTemporary()
+end
+mp.register_event('start-file',changeFile)
+mp.register_event('end-file',changeFile)
+mp.register_event('shutdown',clearTemporary)
+local function temporaryName()
+  for i=1,64 do
+    serial=serial+1
+    local name=string.format('hongrangi-%s-%d-%d.srt',mp.get_property('pid'),os.time(),serial)
+    local path=utils.join_path(tmp,name)
+    if not utils.file_info(path) then return path end
+  end
+end
 
 local function add_smi(smi, flag)
   if converted[smi] then
@@ -164,10 +239,12 @@ local function add_smi(smi, flag)
   for _, cls in ipairs(order) do
     local srt, n = to_srt(classes[cls])
     if n > 0 then
-      local out = utils.join_path(tmp, string.format('hongrangi-%s-%s-%s.srt', mp.get_property('pid'), hash(smi), hash(cls)))
-      local f = io.open(out, 'wb')
+      local out=temporaryName()
+      local f=out and io.open(out,'wb')
       if f then
-        f:write(srt); f:close(); temporary[out] = true
+        local ok=f:write(srt);local saved=f:close()
+        if not ok or not saved then os.remove(out);return added end
+        temporary[out]=true
         local lang, lname = lang_of(cls)
         if not lang then
           -- no language class: Hangul in CP949 (lead 0xB0-0xC8) or UTF-8 (0xEA-0xED) means Korean
@@ -190,8 +267,18 @@ end
 
 mp.add_hook('on_preloaded', 50, function()
   local path = mp.get_property('path')
-  if not path or path:find('://') then return end
-  for _, smi in ipairs(sibling_smis(path)) do add_smi(smi, 'auto') end
+  if not path or path:find('://') or mp.get_property('sub-auto')=='no' then return end
+  local hits,extra=siblings(path)
+  for _,smi in ipairs(hits) do add_smi(smi,'auto') end
+  local manual=#extra==1 and #hits==0 and extra[1].lang=='' and mp.get_property('sid')~='no'
+  if manual then
+    for _,tr in ipairs(mp.get_property_native('track-list') or {}) do
+      if tr.type=='sub' then manual=false;break end
+    end
+  end
+  for _,track in ipairs(extra) do
+    mp.commandv('sub-add',track.path,manual and 'select' or 'auto',track.title,track.lang)
+  end
 end)
 
 -- an .smi the user drops in or picks from 「자막 불러오기」 still reaches the engine's SAMI decoder:
@@ -210,6 +297,7 @@ local picking = false
 mp.add_key_binding(nil, 'load-subtitles', function()
   if picking then return end
   picking = true
+  local at=generation
   local path = mp.get_property('path') or ''
   local dir = (not path:find('://')) and (utils.split_path(path)) or ''
   -- small native picker next to the engine (starts instantly, unlike PowerShell)
@@ -220,6 +308,7 @@ mp.add_key_binding(nil, 'load-subtitles', function()
       args = { picker, 'sub', dir } },
     function(ok, res)
       picking = false
+      if at~=generation then return end
       local file = ok and res and res.stdout and res.stdout:gsub('[\r\n]+$', '') or ''
       if file == '' then return end
       local lf = lower(file)

@@ -10,8 +10,8 @@ Use a made-up file name and a few original sample lines for subtitles. Keep acco
 
 ## Change the player
 
-1. Fork the repository, create a branch for one change and follow the [portable build instructions](README.md#preview). Keep the stable player separate.
-2. Start with [the playback checks](docs/QA.md). Reproduce the issue before editing. For a Lua change you can copy just your edited scripts into a disposable portable build and restart the player.
+1. Fork the repository, create a branch for one change and follow the [build instructions](README.md#build). Keep the stable player separate.
+2. Run [the headless test](tests/Smoke.ps1) and check [the playback scenarios](docs/QA.md). Reproduce the issue before editing. For a Lua change you can copy just your edited scripts into a disposable portable build and restart the player.
 3. Test the same steps after the fix. For UI work, check a normal and narrow window. For subtitle work, cover a similar filename and an explicit end time. For performance claims, use identical input, output size and sampling points on both builds.
 4. Open a pull request with the problem, change, steps, expected and actual results, and any untested cases. Include a cropped, anonymized screenshot for visible changes when possible. List any new dependencies and their licenses.
 

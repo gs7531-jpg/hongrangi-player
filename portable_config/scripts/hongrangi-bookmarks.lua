@@ -220,6 +220,20 @@ local function sorted_marks(e)
   return list
 end
 
+-- The transport needs a time and a short label only. Do not send paths or notes.
+local function publish_marks(e)
+  local marks={}
+  for _,m in ipairs(sorted_marks(e)) do
+    if type(m.t)=='number' and m.t>=0 then
+      local label=tostring(m.name or ''):gsub('[%c{}\\]',' ')
+      if #label>40 then label=utf8_cut(label,37)..'…' end
+      marks[#marks+1]={time=m.t,name=label}
+      if #marks>=512 then break end
+    end
+  end
+  mp.set_property_native('user-data/teureum/bookmarks',marks)
+end
+
 local function find_mark(e, id)
   for i, m in ipairs(e and e.marks or {}) do if m.id == id then return m, i end end
 end
@@ -291,6 +305,7 @@ local function add_mark(t, name, memo)
   local m = { id = string.format('%x%04x', os.time(), math.random(0, 65535)), t = t, name = name, memo = memo or '', created = os.time() }
   e.marks[#e.marks + 1] = m
   if not save_store(store) then say('북마크를 저장하지 못했어요'); return nil end
+  publish_marks(e)
   say('북마크 추가  ' .. fmt_time(t) .. '  ·  ' .. osd_safe(name) .. '   (F6 키로 목록)')
   update_menu()
   return m
@@ -304,7 +319,7 @@ local function change_mark(id, fn)
   if not m then say('그 북마크를 찾지 못했어요'); return false end
   fn(m, e, i)
   local ok = save_store(store)
-  if not ok then say('북마크를 저장하지 못했어요') end
+  if ok then publish_marks(e) else say('북마크를 저장하지 못했어요') end
   update_menu()
   return ok
 end
@@ -450,11 +465,13 @@ mp.register_script_message('bm-delete', delete_mark)
 mp.register_script_message('bm-jump', jump_mark)
 mp.register_script_message('bm-menu', show_menu)
 
-mp.register_event('start-file', function() cur = {}; open_menu = false end)
+mp.register_event('start-file', function() cur = {}; open_menu = false; publish_marks(nil) end)
+mp.register_event('end-file',function() publish_marks(nil) end)
 mp.register_event('file-loaded', function()
   if not refresh_current() then return end
   local store = load_store()
   local e = store.files[cur.key]
+  publish_marks(e)
   if e and #e.marks > 0 then
     -- 이동·이름 변경으로 경로가 달라졌으면 기억해 둔 경로를 새로 고친다
     if e.path ~= cur.path then entry_of(store, false); save_store(store) end

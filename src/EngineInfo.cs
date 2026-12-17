@@ -6,4 +6,10 @@
 [assembly: AssemblyCopyright("틀음 · mpv 엔진 기반 (GPLv2+)")]
 [assembly: AssemblyVersion("1.6.0.0")]
 [assembly: AssemblyFileVersion("1.6.0.0")]
-class EngineInfo { }
+
+// Used only to produce Windows EXE version and icon resources during packaging.
+// The build copies those resources to the released engine and discards the stub.
+internal static class EngineInfo
+{
+    private static void Main() { }
+}

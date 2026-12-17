@@ -82,13 +82,10 @@ end
 
 local docs_cache
 local function resolve_docs()
-  local home = mp.command_native({ 'expand-path', '~/Documents' })
-  local r = mp.command_native({ name = 'subprocess', playback_only = false, capture_stdout = true, args = {
-    'powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
-    '[Console]::OutputEncoding=[Text.Encoding]::UTF8; [Environment]::GetFolderPath("MyDocuments")' } })
-  local p = (r and r.status == 0 and r.stdout) and r.stdout or ''
-  p = (p:gsub('^\239\187\191', ''):gsub('%s+$', ''))
-  if p ~= '' and utils.file_info(p) then home = p end
+  -- The launcher obtains the real Windows Documents path once. Opening F5
+  -- should not wait for PowerShell or initialize a file picker.
+  local home=os.getenv('HONGRANGI_DOCUMENTS')
+  if not home or home=='' then home=mp.command_native({'expand-path','~/Documents'}) end
   return pick_docs(home)
 end
 local function docs_dir()
@@ -98,13 +95,17 @@ local function docs_dir()
 end
 
 local function ensure_dir(dir)
-  if utils.file_info(dir) then return true end
-  -- cmd.exe 는 따옴표 안에서도 %VAR% 를 펼치므로 쓰지 않는다. PowerShell 의 -LiteralPath 는 특수문자를 그대로 둔다
-  local q = (native(dir):gsub("'", "''"))
-  mp.command_native({ name = 'subprocess', args = { 'powershell.exe', '-NoProfile', '-NonInteractive', '-Command',
-    "[Console]::OutputEncoding=[Text.Encoding]::UTF8; [IO.Directory]::CreateDirectory('" .. q .. "') | Out-Null" },
-    playback_only = false, capture_stdout = true, capture_stderr = true })
-  return utils.file_info(dir) ~= nil
+  local info=utils.file_info(dir)
+  if info then return info.is_dir end
+  -- The GUI helper returns before initializing Forms for this operation.
+  local base=os.getenv('HONGRANGI_APPDIR') or mp.command_native({'expand-path','~~/..'})
+  local program=utils.join_path(base,'HongrangiPicker.exe')
+  if not utils.file_info(program) then return false end
+  local result=mp.command_native({name='subprocess',args={program,'playlist-dir',native(dir)},
+    playback_only=false,capture_stdout=true,capture_stderr=true})
+  if not result or result.status~=0 then return false end
+  info=utils.file_info(dir)
+  return info and info.is_dir or false
 end
 
 local function current_entries()

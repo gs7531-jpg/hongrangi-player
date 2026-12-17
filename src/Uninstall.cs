@@ -47,6 +47,8 @@ class ConfirmForm : Form {
 }
 
 static class Uninstall {
+  [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode, SetLastError=true)]
+  static extern bool MoveFileEx(string existing, string newName, int flags);
   [STAThread]
   static int Main(string[] args) {
     bool silent = false, noReg = false, removeData = false;
@@ -61,15 +63,34 @@ static class Uninstall {
       Application.EnableVisualStyles();
       using (var f = new ConfirmForm()) { if (f.ShowDialog() != DialogResult.OK) return 3; removeData = f.RemoveData.Checked; }
     }
+    try { return Common.WithUpdateLock(() => Remove(silent,noReg,removeData,self,dir)); }
+    catch (Exception e) {
+      if (!silent) MessageBox.Show(e.Message, Product.Display + " 제거", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+      return 1;
+    }
+  }
+
+  static int Remove(bool silent, bool noReg, bool removeData, string self, string dir) {
     var log = new List<string> { Product.Display + " 제거 " + DateTime.Now.ToString("s") + " · " + dir };
     var problems = new List<string>();
-
+    HashSet<string> owned;
+    try {
+      owned = Common.InstallationFiles(dir);
+      if (owned.Count == 0) throw new InvalidDataException("설치 목록이 없습니다. 기존 파일을 보존했습니다.");
+    } catch (Exception e) {
+      if (!silent) MessageBox.Show(e.Message, Product.Display + " 제거", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+      return 1;
+    }
     int me = Process.GetCurrentProcess().Id;
     var running = Common.RunningIn(dir); running.RemoveAll(p => p.Id == me);
-    Common.CloseAll(running);
+    try { Common.CloseAll(running); }
+    catch (Exception ex) {
+      if (!silent) MessageBox.Show(ex.Message, Product.Display + " 제거", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+      return 1;
+    }
 
     var skipped = new List<string>();
-    Common.RemoveListedFiles(dir, self, skipped);
+    Common.RemoveListedFiles(dir, self, owned, skipped);
     foreach (var s in skipped) problems.Add("파일: " + s);
 
     if (!noReg) {
@@ -88,16 +109,28 @@ static class Uninstall {
       log.Add("내 설정·기록 삭제: " + Product.UserDataDir);
     } else log.Add("내 설정·기록 보존: " + Product.UserDataDir);
 
+    // Retire the running uninstaller under a unique name. A later installation
+    // must never lose its own executable on reboot. No shell or command strings.
+    if (!noReg && !Common.IsReparsePoint(dir)) {
+      string retired = Path.Combine(dir, "Teureum-" + Guid.NewGuid().ToString("N") + ".remove");
+      try {
+        Common.EnsureNoReparse(dir, self);
+        File.Move(self, retired);
+        const int DelayUntilReboot = 4;
+        if (!MoveFileEx(retired, null, DelayUntilReboot)) {
+          problems.Add("제거 파일은 재시작 후 직접 지울 수 있습니다. " + retired);
+        } else {
+          log.Add("다음 재시작 때 제거 프로그램 정리 예정");
+          // Windows removes a scheduled directory only if empty.
+          if (Directory.GetFileSystemEntries(dir).Length == 1) MoveFileEx(dir, null, DelayUntilReboot);
+        }
+      } catch (Exception e) { problems.Add("제거 프로그램 정리: " + e.Message); }
+    }
     foreach (var p in problems) log.Add("지우지 못함: " + p);
     try { Common.WriteLinesFresh(null, Path.Combine(Path.GetTempPath(), "hongrangi-uninstall.log"), log); } catch { }
 
-    // 실행 중인 자신은 끝난 뒤 지운다. 폴더는 비었을 때만, 그리고 연결 폴더가 아닐 때만 지움
-    try {
-      string cmd = "/c ping 127.0.0.1 -n 3 >nul & del /f /q \"" + self + "\"" + (Common.IsReparsePoint(dir) ? "" : " & rd \"" + dir + "\"");
-      Process.Start(new ProcessStartInfo("cmd.exe", cmd) { CreateNoWindow = true, UseShellExecute = false, WindowStyle = ProcessWindowStyle.Hidden, WorkingDirectory = Path.GetTempPath() });
-    } catch { }
     if (!silent) {
-      if (problems.Count == 0) MessageBox.Show(Product.Display + "을 제거했어요.", Product.Display + " 제거", MessageBoxButtons.OK, MessageBoxIcon.Information);
+      if (problems.Count == 0) MessageBox.Show(Product.Display + "을 제거했어요. 제거 프로그램 자체는 Windows를 다시 시작하면 정리됩니다.", Product.Display + " 제거", MessageBoxButtons.OK, MessageBoxIcon.Information);
       else MessageBox.Show(Product.Display + "을 제거했지만 " + problems.Count + "개 항목은 지우지 못했어요.\n" + problems[0] + (problems.Count > 1 ? "\n외 " + (problems.Count - 1) + "건" : "") +
                            "\n\n자세한 내용: " + Path.Combine(Path.GetTempPath(), "hongrangi-uninstall.log"), Product.Display + " 제거", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }

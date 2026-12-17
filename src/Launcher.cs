@@ -96,7 +96,7 @@ static class Launcher {
     // 1.1 이하(현재 사용자 설치, %LOCALAPPDATA%\Programs\HongrangiPlayer)의 이어보기·최근 목록·내 설정을 한 번 옮겨 온다
     string old = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\HongrangiPlayer\portable_config");
     string mark = Path.Combine(UserDir, "migrated-1.1.txt");
-    if (Directory.Exists(old) && !File.Exists(mark) && !string.Equals(Path.GetFullPath(old), Path.GetFullPath(Defaults), StringComparison.OrdinalIgnoreCase)) {
+    if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HONGRANGI_USERDIR")) && Directory.Exists(old) && !File.Exists(mark) && !string.Equals(Path.GetFullPath(old), Path.GetFullPath(Defaults), StringComparison.OrdinalIgnoreCase)) {
       try {
         string wl = Path.Combine(old, "watch_later");
         if (Directory.Exists(wl)) foreach (var f in Directory.GetFiles(wl)) CopyIfMissing(f, Path.Combine(UserDir, "watch_later", Path.GetFileName(f)));
@@ -397,6 +397,15 @@ static class Launcher {
     else if (target != null) sb.Append(" -- ").Append(Quote(target));
     var psi = new ProcessStartInfo(Engine, sb.ToString()) { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = AppDir };
     psi.EnvironmentVariables["HONGRANGI_APPDIR"] = AppDir;
+    // Resolve redirected Documents once, without spawning a shell from the
+    // playback UI. DoNotVerify avoids checking network availability here.
+    psi.EnvironmentVariables.Remove("HONGRANGI_DOCUMENTS");
+    try {
+      string docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments,
+                                              Environment.SpecialFolderOption.DoNotVerify);
+      if (!string.IsNullOrEmpty(docs) && Path.IsPathRooted(docs))
+        psi.EnvironmentVariables["HONGRANGI_DOCUMENTS"] = docs;
+    } catch (System.Security.SecurityException) { }
     return Process.Start(psi);
   }
 
@@ -468,7 +477,7 @@ static class Launcher {
     if (Installed) {
       try { PrepareUserDir(); }
       catch (Exception e) { LogError("내 설정 폴더 준비 실패", e); }
-      HealUserRegistration();
+      if (string.IsNullOrEmpty(testUser)) HealUserRegistration();
     }
     MultiWindow = ReadMultiWindow();
     string sid = WindowsIdentity.GetCurrent().User.Value;

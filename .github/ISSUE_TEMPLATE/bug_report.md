@@ -6,7 +6,7 @@ title: "[Bug] "
 
 개인 영상, 전체 경로, 계정, 주소, 전체 로그는 제외해 주세요. Please omit personal media, full paths, accounts, URLs and raw logs.
 
-- 틀음 버전 및 설치 방식 / Version and setup (stable, preview overlay, build)
+- 틀음 버전 및 설치 방식 / Version and setup (installer, portable ZIP, source build)
 - Windows 버전 / Windows version
 - 영상 형식·해상도와 자막 형식 / Media, resolution and subtitle format
 
@@ -21,4 +21,4 @@ title: "[Bug] "
 
 ### 추가 정보 / Optional
 
-재생 성능 문제라면 같은 구간에서 Ctrl + H 전후 차이를 알려 주세요. For stutter, compare the same passage before and after toggling Ctrl + H.
+재생 성능 문제라면 같은 구간에서 Ctrl + H 전후 차이와 GPU 이름을 알려 주세요. For stutter, compare the same passage before and after toggling Ctrl + H.

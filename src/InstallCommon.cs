@@ -47,7 +47,7 @@ static class Product {
   public static string LegacySettingsShortcutName { get { return Name + " 기본앱 설정.lnk"; } }
   public static string DefaultDir { get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), Key); } }
   // 시험 모드(/NOREG + 환경 변수)에서만 바뀌는 경로
-  public static string TestOldUserDir, TestUserDataDir;
+  public static string TestOldUserDir = null, TestUserDataDir = null;
   // 1.1 이하: 현재 사용자 설치 위치
   public static string OldUserDir { get { return TestOldUserDir ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), @"Programs\" + Key); } }
   public static string UserDataDir { get { return TestUserDataDir ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), Key); } }
@@ -131,6 +131,18 @@ interface ILinkPropertyStore {
 [StructLayout(LayoutKind.Explicit)] struct LinkPropVariant { [FieldOffset(0)] public ushort Vt; [FieldOffset(8)] public IntPtr P; [FieldOffset(16)] public IntPtr Pad; }
 
 static class Common {
+  // Install and removal must never interleave file moves or registration.
+  public static T WithUpdateLock<T>(Func<T> operation) {
+    using (var mutex=new System.Threading.Mutex(false,@"Global\HongrangiPlayer.Update")) {
+      bool taken=false;
+      try {
+        try { taken=mutex.WaitOne(0); } catch (System.Threading.AbandonedMutexException) { taken=true; }
+        if (!taken) throw new IOException("틀음 설치 또는 제거가 진행 중입니다. 완료된 뒤 다시 시도해 주세요.");
+        return operation();
+      } finally { if (taken) mutex.ReleaseMutex(); }
+    }
+  }
+
   [DllImport("shell32.dll")] static extern void SHChangeNotify(int e, uint f, IntPtr a, IntPtr b);
   [DllImport("shlwapi.dll", CharSet = CharSet.Unicode)] static extern int AssocQueryString(int flags, int str, string assoc, string extra, StringBuilder outStr, ref uint outLen);
 
@@ -518,27 +530,79 @@ static class Common {
   // 이 폴더에서 실행 중인 홍랑이 플레이어만 닫는다. 정상 종료를 먼저 시도해 재생 위치가 저장되게
   public static List<Process> RunningIn(params string[] dirs) {
     var list = new List<Process>();
+    int self = Process.GetCurrentProcess().Id;
+    var products = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
+      Product.Launcher, "HongrangiEngine.exe", "HongrangiPicker.exe", Product.Name + ".exe"
+    };
     foreach (var p in Process.GetProcesses()) {
-      string path = null;
-      try { path = p.MainModule.FileName; } catch { continue; }
-      foreach (var d in dirs) if (d != null && Under(path, d)) { list.Add(p); break; }
+      bool keep = false;
+      try {
+        if (p.Id == self) continue;
+        string path = p.MainModule.FileName;
+        if (!products.Contains(Path.GetFileName(path))) continue;
+        foreach (var d in dirs) {
+          if (d != null && PathEq(Path.GetDirectoryName(path), d)) {
+            list.Add(p); keep = true; break;
+          }
+        }
+      } catch { }
+      finally { if (!keep) p.Dispose(); }
     }
     return list;
   }
 
+  // Give the engine time to save its position. Abort the update on a busy file.
   public static void CloseAll(List<Process> procs) {
-    foreach (var p in procs) try { p.CloseMainWindow(); } catch { }
-    foreach (var p in procs) try { if (!p.WaitForExit(6000)) p.Kill(); } catch { }
+    try {
+      foreach (var p in procs) try { p.CloseMainWindow(); } catch { }
+      foreach (var p in procs) {
+        try {
+          if (!p.WaitForExit(8000)) throw new IOException("틀음이 아직 열려 있습니다. 플레이어와 파일 선택 창을 닫은 뒤 다시 시도하세요.");
+        } catch (InvalidOperationException) { }
+      }
+    } finally { foreach (var p in procs) p.Dispose(); }
   }
 
   // ── 설치 목록(install.lst)에 적힌 파일만 지우기 ─────────────────────────
   // 목록 밖의 파일은 남기고, 연결 폴더를 거치는 경로는 지우지 않고 skipped 에 적는다
-  public static void RemoveListedFiles(string dir, string except, List<string> skipped) {
-    string lst = Path.Combine(dir, "install.lst");
-    if (IsReparsePoint(dir)) { skipped.Add(dir + ": 설치 폴더가 연결 폴더라 아무것도 지우지 않음"); return; }
-    if (!File.Exists(lst) || IsReparsePoint(lst)) return;
+  // Refuse a partial or unrelated installation. Only a validated manifest can
+  // authorize replacement. Never infer ownership from the file name alone.
+  public static HashSet<string> InstallationFiles(string dir) {
+    var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    string ini = Path.Combine(dir, "installed.ini"), list = Path.Combine(dir, "install.lst");
+    string warning = "기존 설치 정보를 확인할 수 없습니다. 원래 파일을 보존했습니다. 다른 폴더에 설치하거나 설치 정보를 복구해 주세요.";
+    foreach (string name in new[] { "installed.ini", "install.lst", "setup.log" }) {
+      string target = Path.Combine(dir, name);
+      EnsureNoReparse(dir, target);
+      if (Directory.Exists(target)) throw new IOException(warning);
+    }
+    if (!File.Exists(ini) && !File.Exists(list) && !File.Exists(Path.Combine(dir, "setup.log"))) return files;
+    if (!File.Exists(ini) || !File.Exists(list) || new FileInfo(ini).Length > 65536 || new FileInfo(list).Length > 524288)
+      throw new InvalidDataException(warning);
+    var header = File.ReadAllLines(ini, Encoding.UTF8);
+    Version version;
+    if (header.Length < 2 ||
+        (header[0] != "[" + Product.ListName + "]" && header[0] != "[" + Product.Name + "]" && header[0] != "[" + Product.Key + "]") ||
+        !header[1].StartsWith("version=", StringComparison.OrdinalIgnoreCase) ||
+        !Version.TryParse(header[1].Substring(8), out version))
+      throw new InvalidDataException(warning);
+    foreach (string raw in File.ReadAllLines(list, Encoding.UTF8)) {
+      if (string.IsNullOrWhiteSpace(raw)) continue;
+      string name = raw.Replace('/', '\\');
+      string full = Path.GetFullPath(Path.Combine(dir, name));
+      if (Path.IsPathRooted(name) || name.Contains(":") || !Under(full, dir) ||
+          !string.Equals(full, Path.Combine(dir, name), StringComparison.OrdinalIgnoreCase) || !files.Add(name))
+        throw new InvalidDataException(warning);
+    }
+    foreach (string item in new[] { Product.Launcher, Product.Uninstaller, "HongrangiEngine.exe", "installed.ini", "install.lst", "setup.log" })
+      if (!files.Contains(item)) throw new InvalidDataException(warning);
+    return files;
+  }
+
+  public static void RemoveListedFiles(string dir, string except, IEnumerable<string> files, List<string> skipped) {
+    if (IsReparsePoint(dir)) { skipped.Add(dir + " 연결 폴더는 지우지 않습니다"); return; }
     var dirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-    foreach (var rel in File.ReadAllLines(lst, Encoding.UTF8)) {
+    foreach (var rel in files) {
       if (rel.Trim().Length == 0) continue;
       string full;
       try { full = Path.GetFullPath(Path.Combine(dir, rel)); } catch { continue; }

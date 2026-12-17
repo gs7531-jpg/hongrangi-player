@@ -14,25 +14,57 @@ local MAX_RECENT = 8
 local FT, FB = 'Song Myung', 'Malgun Gothic'
 
 ------------------------------------------------------------------ recent list
-local recent = {}
+local recent={}
+local pauseFlag=utils.join_path(cfgdir,'history-paused.flag')
+local paused=utils.file_info(pauseFlag)~=nil
+local broken=false
+local skipped=false
+local function pathkey(p)
+  return (p:gsub('\\','/'):lower())
+end
 local function load_recent()
-  local f = io.open(RECENT_FILE, 'r'); if not f then return end
-  local ok, t = pcall(utils.parse_json, f:read('*a')); f:close()
-  if ok and type(t) == 'table' then
-    local clean = {}                     -- 손으로 고친 파일에 표가 아닌 항목이 있어도 시작 화면이 멈추지 않게 걸러 낸다
-    for _, e in ipairs(t) do if type(e) == 'table' and type(e.path) == 'string' and e.path ~= '' and not e.path:find('://') then clean[#clean + 1] = e end end
-    recent = clean
+  recent={};broken=false
+  if paused then return end
+  local f=io.open(RECENT_FILE,'rb')
+  if not f then broken=utils.file_info(RECENT_FILE)~=nil;return end
+  local bytes=f:read(524289);f:close()
+  if not bytes or #bytes>524288 then broken=true;return end
+  local t=utils.parse_json(bytes)
+  if type(t)~='table' then broken=true;return end
+  if next(t) and not t[1] then broken=true;return end
+  local seen={}
+  for _,e in ipairs(t) do
+    if type(e)=='table' and type(e.path)=='string' and e.path~='' and not e.path:find('://') then
+      local key=pathkey(e.path)
+      if not seen[key] then seen[key]=true;recent[#recent+1]=e end
+      if #recent>=MAX_RECENT then break end
+    else broken=true end
   end
 end
 local function save_recent()
-  local f = io.open(RECENT_FILE, 'w'); if not f then return end
-  f:write(utils.format_json(recent)); f:close()
+  if paused or broken then return false end
+  local tmp=RECENT_FILE..'.'..mp.get_property('pid')..'.tmp'
+  local prev=RECENT_FILE..'.'..mp.get_property('pid')..'.prev'
+  local js=utils.format_json(recent)
+  if not js or #js>524288 then return false end
+  local f=io.open(tmp,'wb')
+  if not f then return false end
+  local ok=f:write(js);local flushed=f:close()
+  if not ok or not flushed then os.remove(tmp);return false end
+  local had=utils.file_info(RECENT_FILE)
+  if had and not os.rename(RECENT_FILE,prev) then os.remove(tmp);return false end
+  if not os.rename(tmp,RECENT_FILE) then
+    if had then os.rename(prev,RECENT_FILE) end
+    os.remove(tmp);return false
+  end
+  if had then os.remove(prev) end
+  return true
 end
 local function remember(path, fields)
-  if not path or path == '' or path:find('://') then return end
+  if paused or skipped or broken or not path or path == '' or path:find('://') then return end
   local entry
-  for i = #recent, 1, -1 do if recent[i].path == path then entry = table.remove(recent, i) end end
-  entry = entry or { path = path }
+  for i = #recent, 1, -1 do if pathkey(recent[i].path)==pathkey(path) then entry = table.remove(recent, i) end end
+  entry=entry or {};entry.path=path
   for k, v in pairs(fields or {}) do entry[k] = v end
   entry.at = os.time()
   table.insert(recent, 1, entry)
@@ -47,7 +79,7 @@ end)
 local cur = {}
 mp.observe_property('time-pos', 'number', function(_, v) if v then cur.pos = v end end)
 mp.observe_property('duration', 'number', function(_, v) if v then cur.dur = v end end)
-mp.register_event('start-file', function() cur = { path = mp.get_property('path') } end)
+mp.register_event('start-file', function() skipped=paused;cur = { path = mp.get_property('path') } end)
 local function store_position()
   if not cur.path or not cur.pos then return end
   -- "watched to the end": the last 5 % of the video, at least 3 s and at most 15 s
@@ -58,16 +90,32 @@ local function store_position()
 end
 mp.register_event('end-file', function(ev)
   -- played to the end: forget the engine's resume point too, so the next open starts from 0:00
+  if ev and ev.reason == 'error' then
+    mp.osd_message('파일을 재생하지 못했습니다. 위치, 접근 권한과 파일 형식을 확인해 주세요.',3.4)
+    cur={};return
+  end
   if ev and ev.reason == 'eof' and cur.path then mp.commandv('delete-watch-later-config', cur.path); cur.pos = 0 end
   store_position()
 end)
--- quit near the end (the engine still saves that spot): start such a file over the next time
-mp.register_event('file-loaded', function()
-  local path = mp.get_property('path'); if not path then return end
-  local prev; for _, e in ipairs(recent) do if e.path == path then prev = e; break end end
-  local pos, dur = mp.get_property_number('time-pos', 0), mp.get_property_number('duration', 0)
-  if prev and prev.finished and dur > 0 and pos > 0 then
-    mp.commandv('seek', '0', 'absolute'); mp.commandv('delete-watch-later-config', path)
+-- Decide before decoding. A file-loaded seek can briefly show the final frame
+-- and can even emit the same audio twice with a fast, unpaced PCM output.
+mp.add_hook('on_preloaded',56,function()
+  if paused or skipped or not mp.get_property_native('resume-playback')
+     or not mp.get_property_native('option-info/start/set-locally')
+     or mp.get_property_native('option-info/start/set-from-commandline') then return end
+  local path=mp.get_property('path')
+  if not path or path:find('://') then return end
+  local start=tonumber(mp.get_property('start',''))
+  if not start or start<=0 then return end
+  for _,e in ipairs(recent) do
+    if pathkey(path)==pathkey(e.path) then
+      local dur=mp.get_property_number('duration',0)
+      if dur<=0 then dur=tonumber(e.dur) or 0 end
+      if e.finished==true and dur>0 and start>dur-math.max(3,math.min(15,dur*.05)) then
+        mp.set_property('file-local-options/start','0')
+      end
+      return
+    end
   end
 end)
 mp.register_event('shutdown', store_position)
@@ -144,7 +192,10 @@ local function open_folder()
 end
 local function open_url() mp.commandv('script-binding', 'uosc/paste-to-open') end
 local function open_recent(i)
-  local e = recent[i]; if not e then return end
+  local e = recent[i]; if not e or paused then return end
+  if not utils.file_info(e.path) then
+    mp.osd_message('파일을 찾지 못했습니다. 위치나 연결된 드라이브를 확인하세요.',3);return
+  end
   mp.commandv('loadfile', e.path, 'replace')
 end
 
@@ -172,10 +223,24 @@ local function cut(s, fs, maxw)
   end
   return (table.concat(out):gsub('[{}\\]', ''))
 end
-local function display_name(e)
-  local t = e.title
-  if type(t) ~= 'string' or t == '' then local _, f = utils.split_path(e.path); t = f end
-  return t:gsub('[%c]', ' ')
+local function title(e)
+  local t=e.title
+  if type(t)~='string' or t=='' then local _,f=utils.split_path(e.path);t=f end
+  return (t:gsub('[%c]',' '))
+end
+local function display_name(e,fs,width)
+  local name=title(e)
+  for _,other in ipairs(recent) do
+    if other~=e and title(other):lower()==name:lower() then
+      -- Only disambiguate collisions. Never show the full path.
+      local folder=e.path:gsub('\\','/'):match('([^/]+)/[^/]+$')
+      if folder and folder~='' then
+        return cut(folder,fs,width*.32)..'  ·  '..cut(name,fs,width*.68-3*fs)
+      end
+      break
+    end
+  end
+  return cut(name,fs,width)
 end
 
 -- Dawn over a lake. ASS drawings stay sharp without bitmap assets.
@@ -290,9 +355,15 @@ local function render()
     if bw/k>178 then label(x+bw-13*k,y,b[2],12.2*k,i==1 and '673421' or gray,false,6) end
     hits[#hits+1]={id='btn'..i,x0=x,x1=x+bw,y0=btnY,y1=btnY+bh,fn=b[3]}
   end
+  if paused then
+    label(pad,edge+14*k,'최근 목록 숨김   ·   Ctrl + Shift + J 로 다시 켜기',14*k,gray)
+  end
   if count>0 then
     label(pad,edge+14*k,'최근 재생',16*k,gray,true)
-    label(w-pad,edge+14*k,'숫자 키로 열기',13*k,gray,false,6)
+    label(w-pad,edge+14*k,'목록 관리   Ctrl + J',14*k,hover=='history' and white or gray,false,6)
+    hits[#hits+1]={id='history',x0=w-pad-143*k,x1=w-pad+4*k,y0=edge,y1=edge+29*k,fn=function()
+      mp.commandv('script-binding','hongrangi_open/history')
+    end}
     local rh=(compact and 43 or 52)*k
     local y=edge+31*k
     for i=1,count do
@@ -304,7 +375,7 @@ local function render()
       if hot then rect(pad-8*k,y,w-pad+8*k,y+rh,'202B3E',6*k) end
       rect(pad,y,w-pad,y+1,'2C3545')
       label(pad+11*k,y+rh/2,string.format('%02d',i),14*k,hot and white or 'F2AC80',true,5)
-      label(pad+38*k,y+rh/2,cut(display_name(e),17*k,width-(compact and 180 or 350)*k),17*k,white)
+      label(pad+38*k,y+rh/2,display_name(e,17*k,width-(compact and 180 or 350)*k),17*k,white)
       if not compact then
         local x=w-pad-258*k
         local v=dur>0 and math.min(1,pos/dur) or 0
@@ -316,22 +387,99 @@ local function render()
       label(right-9*k,y+rh/2,'×',21*k,hover=='del'..i and white or '8493A9',false,5)
       hits[#hits+1]={id=id,x0=pad,x1=right-26*k,y0=y,y1=y+rh,fn=function() open_recent(i) end}
       hits[#hits+1]={id='del'..i,x0=right-26*k,x1=right+6*k,y0=y,y1=y+rh,fn=function()
-        table.remove(recent,i);save_recent();hover=nil;render()
+        local old=table.remove(recent,i)
+        if not save_recent() then table.insert(recent,i,old);mp.osd_message('목록을 저장하지 못했습니다. 원본을 보존했습니다.') end
+        hover=nil;render()
       end}
       y=y+rh
     end
   end
   if h-edge-count*(compact and 43 or 52)*k>64*k then
-    label(pad,h-23*k,compact and 'F1  도움말     F8  빠른 조절' or 'F1  단축키 안내      F8  빠른 조절      마우스 오른쪽 버튼  전체 메뉴',14*k,gray)
+    local foot={{'F1  도움말', 'hongrangi/help'}, {'F8  빠른 조절', 'hongrangi_quick/toggle'},
+                {'F9  재생 도구','hongrangi_tools/menu'}}
+    if count==0 and not paused then foot[#foot+1]={'Ctrl+J  최근 재생','hongrangi_open/history'} end
+    local x=pad
+    for i,btn in ipairs(foot) do
+      local ww=(i==1 and 81 or (i==4 and 126 or 106))*k
+      local id='foot'..i
+      if x+ww<=w-pad then
+        if hover==id then rect(x-6*k,h-39*k,x+ww-6*k,h-7*k,'242D3E',6*k) end
+        label(x,h-23*k,btn[1],14*k,hover==id and white or gray)
+        hits[#hits+1]={id=id,x0=x-6*k,x1=x+ww-6*k,y0=h-39*k,y1=h-7*k,fn=function()mp.commandv('script-binding',btn[2])end}
+        x=x+ww+5*k
+      end
+    end
+    if width/k>582 then label(w-pad,h-23*k,'오른쪽 클릭  전체 메뉴',14*k,gray,false,6) end
   end
   overlay.res_x,overlay.res_y=w,h
   overlay.data=a.text;overlay.z=-10;overlay:update()
 end
+local function toggleHistory()
+  if paused then
+    local f=io.open(pauseFlag,'rb')
+    if not f then mp.osd_message('설정 폴더를 확인해 주세요');return end
+    local mark=f:read(32);f:close()
+    if mark~='teureum-recents-off' or not os.remove(pauseFlag) then
+      mp.osd_message('목록 설정을 변경하지 못했습니다');return
+    end
+    paused=false;load_recent()
+  else
+    local f=io.open(pauseFlag,'wb')
+    if not f then mp.osd_message('설정 폴더를 확인해 주세요');return end
+    local ok=f:write('teureum-recents-off');local done=f:close()
+    if not ok or not done then mp.osd_message('목록 설정을 저장하지 못했습니다');return end
+    paused=true;recent={};skipped=true
+  end
+  mp.set_property_native('user-data/teureum/recents-paused',paused)
+  mp.osd_message(paused and '최근 목록 숨김 · 기록 중단  (이어보기는 유지)' or '다음 파일부터 최근 목록 기록',2)
+  render()
+end
+local mt='teureum-history'
+local function history(title,items)
+  mp.commandv('script-message-to','uosc','open-menu',utils.format_json({
+    title=title,type=mt,items=items,callback={mp.get_script_name(),'history-event'},
+    footnote='이 목록만 관리합니다. 파일과 이어보기 위치는 유지됩니다.',search_style='disabled'}))
+end
+local function showHistory()
+  mp.commandv('script-message-to','hongrangi','close-help')
+  mp.commandv('script-message-to','hongrangi_quick','close-quick')
+  mp.commandv('script-message-to','hongrangi_tools','close-jump')
+  local items={{title=paused and '최근 목록 다시 켜기' or '목록 숨기고 기록 중단',hint='Ctrl+Shift+J',value='toggle'}}
+  if not paused and #recent>0 then
+    items[#items+1]={title='목록 비우기…',hint=tostring(#recent)..'개',value='request',separator=true}
+    for i,e in ipairs(recent) do
+      items[#items+1]={title=display_name(e,15,560),hint=fmt_time(tonumber(e.pos) or 0),value=i}
+    end
+  end
+  history(paused and '최근 재생  ·  기록 중단됨' or '최근 재생',items)
+end
+mp.register_script_message('history-event',function(s)
+  local e=utils.parse_json(s)
+  if not e or e.type~='activate' then return end
+  local v=e.value
+  mp.commandv('script-message-to','uosc','close-menu',mt)
+  if v=='toggle' then toggleHistory()
+  elseif v=='request' then
+    mp.add_timeout(.08,function()
+      history('최근 목록을 비울까요?',{{title='취소',value='cancel'},{title='목록만 비우기',value='clear'}})
+    end)
+  elseif v=='clear' and not paused then
+    local prev=recent;recent={}
+    if save_recent() then skipped=true;mp.osd_message('최근 목록을 비웠습니다')
+    else recent=prev;mp.osd_message('기존 기록을 보존했습니다. 설정 폴더를 확인하세요.') end
+    render()
+  elseif type(v)=='number' and not paused then open_recent(v) end
+end)
+mp.add_key_binding(nil,'history',showHistory)
+mp.add_key_binding(nil,'history-toggle',toggleHistory)
+mp.set_property_native('user-data/teureum/recents-paused',paused)
+
 local function hit_at(x, y)
   for _, r in ipairs(hits) do if x >= r.x0 and x <= r.x1 and y >= r.y0 and y <= r.y1 then return r end end
 end
 
 local function on_click()
+  if mp.get_property_native('user-data/teureum/panel') or mp.get_property_native('user-data/uosc/menu/type') then return end
   local m = mp.get_property_native('mouse-pos'); if not m then return end
   local r = hit_at(m.x, m.y); if r then r.fn() end
 end

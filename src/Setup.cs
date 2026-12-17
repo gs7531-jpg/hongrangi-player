@@ -41,6 +41,105 @@ class SetupResult {
   public void Warn(string line) { Warnings.Add(line); Add("확인 필요: " + line); }
 }
 
+// Stage the entire payload on the destination volume. A sharing violation
+// during replacement must leave the old files usable. Do not remove files
+// that are not part of this payload, even if a stale list mentions them.
+sealed class FileUpdate : IDisposable {
+  readonly string root, work;
+  readonly SetupResult report;
+  readonly HashSet<string> owned;
+  readonly List<string> temporary = new List<string>();
+  readonly List<string> placed = new List<string>();
+  readonly List<string> saved = new List<string>();
+  readonly List<string> created = new List<string>();
+  bool preserve, complete;
+
+  public FileUpdate(string dir, HashSet<string> old, SetupResult result) {
+    root=dir; owned=old; report=result;
+    CreateDirectory(dir);
+    work=Path.Combine(root, ".teureum-" + Guid.NewGuid().ToString("N").Substring(0,16));
+    if (Directory.Exists(work) || File.Exists(work)) throw new IOException("임시 설치 폴더를 만들지 못했습니다.");
+    CreateDirectory(work);
+  }
+
+  void CreateDirectory(string folder) {
+    Common.EnsureNoReparse(root,folder);
+    if (!Directory.Exists(folder)) {
+      if (!Common.PathEq(root,folder)) CreateDirectory(Path.GetDirectoryName(folder));
+      Directory.CreateDirectory(folder);
+      created.Add(folder);
+    }
+    Common.EnsureNoReparse(root,folder);
+  }
+  string Temp(string area, string rel) {
+    string dest=Path.Combine(work,area,rel);
+    Common.EnsureNoReparse(root,dest);
+    CreateDirectory(Path.GetDirectoryName(dest));
+    if (File.Exists(dest)) throw new IOException("설치 파일이 중복되었습니다.");
+    temporary.Add(dest);
+    return dest;
+  }
+  public string Stage(string rel) { return Temp("ready",rel); }
+  public void Apply(List<string> names, Action<int,string> progress) {
+    try {
+      foreach (string rel in names) {
+        string target=Path.Combine(root,rel), incoming=Path.Combine(work,"ready",rel);
+        CreateDirectory(Path.GetDirectoryName(target));
+        Common.EnsureNoReparse(root,incoming);
+        Common.EnsureNoReparse(root,target);
+        if (File.Exists(target)) {
+          if (!owned.Contains(rel)) throw new IOException("이전에 설치한 파일과 이름이 겹칩니다. " + rel);
+          string backup=Temp("previous",rel);
+          File.Move(target,backup);
+          saved.Add(rel);
+        }
+        Common.EnsureNoReparse(root,target);
+        File.Move(incoming,target);
+        placed.Add(rel);
+        progress(58 + 17 * placed.Count / names.Count, "파일 적용 중  " + rel);
+      }
+      complete=true;
+    } catch (Exception error) {
+      for (int i=placed.Count-1;i>=0;i--) {
+        string rel=placed[i];
+        TryRestore(Path.Combine(root,rel),Path.Combine(work,"ready",rel));
+      }
+      for (int i=saved.Count-1;i>=0;i--) {
+        string rel=saved[i];
+        TryRestore(Path.Combine(work,"previous",rel),Path.Combine(root,rel));
+      }
+      if (preserve) throw new IOException("복구가 끝나지 않았습니다. 이전 파일을 확인하세요.\n" + work + "\n" + error.Message,error);
+      throw new IOException("파일을 교체할 수 없어 설치 전 상태로 되돌렸습니다. 다른 프로그램에서 사용 중인 파일을 닫고 다시 시도하세요.\n" + error.Message,error);
+    }
+  }
+  void TryRestore(string from, string to) {
+    try {
+      Common.EnsureNoReparse(root,from);
+      Common.EnsureNoReparse(root,to);
+      File.Move(from,to);
+    } catch { preserve=true; }
+  }
+  public void Dispose() {
+    if (preserve) return;
+    // Only remove names created or moved by this transaction. Leave an
+    // unexpected extra file in place, including inside the staging directory.
+    foreach (string path in temporary) {
+      try {
+        Common.EnsureNoReparse(root,path);
+        if (File.Exists(path)) Common.UnlinkFile(path);
+      } catch (Exception ex) { report.Warn("임시 파일을 정리하지 못했습니다. " + path + " " + ex.Message); }
+    }
+    for (int i=created.Count-1;i>=0;i--) {
+      string dir=created[i];
+      if (complete && !Common.PathEq(dir,work) && !Common.Under(dir,work)) continue;
+      try {
+        Common.EnsureNoReparse(root,dir);
+        if (Directory.Exists(dir) && Directory.GetFileSystemEntries(dir).Length==0) Directory.Delete(dir,false);
+      } catch (Exception ex) { report.Warn("빈 폴더를 정리하지 못했습니다. " + dir + " " + ex.Message); }
+    }
+  }
+}
+
 static class Installer {
   // 설치 폴더는 항상 ...\HongrangiPlayer 로 끝나게 (드라이브 루트나 Program Files 자체를 고르면 그 아래에 만든다)
   public static string NormalizeDir(string d) {
@@ -143,62 +242,82 @@ static class Installer {
   }
 
   public static SetupResult Run(SetupOptions o, Action<int, string> progress) {
+    return Common.WithUpdateLock(() => Install(o,progress));
+  }
+  static SetupResult Install(SetupOptions o, Action<int, string> progress) {
     var r = new SetupResult();
     string dir = NormalizeDir(o.Dir);
     r.Add(Product.Display + " " + Product.Version + " 설치 시작: " + dir + (o.NoReg ? " (시험: 등록 생략)" : ""));
 
+    // Verify the transport archive before closing a running player or touching an older installation.
+    using (var h = System.Security.Cryptography.SHA256.Create())
+    using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"))
+    using (var manifest = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.sha256"))
+    using (var reader = new StreamReader(manifest, Encoding.ASCII)) {
+      var actual = BitConverter.ToString(h.ComputeHash(stream)).Replace("-", "");
+      if (!string.Equals(actual, reader.ReadToEnd().Trim(), StringComparison.OrdinalIgnoreCase))
+        throw new InvalidDataException("설치 파일이 손상되었습니다. 정식 설치 파일을 다시 받아 주세요.");
+    }
     // 0) 연결 폴더 사전 검사: 설치 폴더 자체와, 압축을 풀 모든 경로
     progress(1, "설치 위치 확인");
+    var owned=Common.InstallationFiles(dir);
     using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"))
     using (var zip = new ZipArchive(s, ZipArchiveMode.Read)) {
       Common.EnsureNoReparse(dir, dir);
-      foreach (var e in zip.Entries) Common.EnsureNoReparse(dir, Path.Combine(dir, e.FullName.Replace('/', '\\')));
       Common.EnsureNoReparse(dir, Path.Combine(dir, "install.lst"));
-    }
-
-    progress(2, "실행 중인 틀음을 닫는 중");
-    Common.CloseAll(Running(dir));
-
-    string previous = Common.PreviousMachineInstall();
-    if (!o.NoReg || Product.TestOldUserDir != null) {
-      progress(4, "이전 버전 정리");
-      CleanupOldUserInstall(dir, r);
-    }
-
-    var skipped = new List<string>();
-    Common.RemoveListedFiles(dir, null, skipped);
-    foreach (var k in skipped) r.Add("이전 목록 정리 건너뜀: " + k);
-
-    Directory.CreateDirectory(dir);
-    var written = new List<string>();
-    long bytes = 0;
-    using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"))
-    using (var zip = new ZipArchive(s, ZipArchiveMode.Read)) {
-      int i = 0, n = zip.Entries.Count;
+      Common.EnsureNoReparse(dir, Path.Combine(dir, "installed.ini"));
+      Common.EnsureNoReparse(dir, Path.Combine(dir, "setup.log"));
+      long required = 16777216;
+      var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
       foreach (var e in zip.Entries) {
-        i++;
-        string rel = e.FullName.Replace('/', '\\');
-        string full = Path.GetFullPath(Path.Combine(dir, rel));
-        if (!Common.Under(full, dir)) continue;                     // 압축 경로 조작 방지
-        Common.EnsureNoReparse(dir, full);                          // 쓰기 직전 한 번 더
-        if (rel.EndsWith("\\")) { Directory.CreateDirectory(full); continue; }
-        Directory.CreateDirectory(Path.GetDirectoryName(full));
+        string full = Path.GetFullPath(Path.Combine(dir, e.FullName.Replace('/', '\\')));
+        if (!Common.Under(full,dir) || !seen.Add(full)) throw new InvalidDataException("설치할 파일 경로가 잘못되었습니다.");
         Common.EnsureNoReparse(dir, full);
-        // 기존 파일에 덧쓰지 않는다: 그 이름만 끊고(하드링크로 이어진 바깥 파일 보호) 새 파일로 만든다
-        if (File.Exists(full) || Common.IsReparsePoint(full)) Common.UnlinkFile(full);
-        using (var src = e.Open())
-        using (var dst = new FileStream(full, FileMode.CreateNew, FileAccess.Write, FileShare.None)) src.CopyTo(dst);
-        File.SetLastWriteTime(full, e.LastWriteTime.DateTime);
-        written.Add(rel); bytes += e.Length;
-        progress(5 + 70 * i / Math.Max(1, n), "파일 복사: " + rel);
+        if (!owned.Contains(e.FullName.Replace('/', '\\')) && File.Exists(full)) throw new IOException("이 위치에 같은 이름의 파일이 있습니다. 새 설치 폴더를 선택하세요.\n" + full);
+        if (!e.FullName.EndsWith("/") && Directory.Exists(full)) throw new IOException("파일과 같은 이름의 폴더가 있습니다.\n" + full);
+        required = checked(required + e.Length);
       }
+      string root = Path.GetPathRoot(dir);
+      if (!root.StartsWith(@"\\") && new DriveInfo(root).AvailableFreeSpace < required)
+        throw new IOException("설치할 디스크의 여유 공간이 부족합니다. 공간을 확보한 뒤 다시 시도하세요.");
     }
-    Common.WriteTextFresh(dir, Path.Combine(dir, "installed.ini"),
-      "[" + Product.ListName + "]\r\nversion=" + Product.Version + "\r\ninstalled=" + DateTime.Now.ToString("s") + "\r\n" +
-      "; 이 파일이 있으면 설치판으로 동작합니다 (내 설정·이어보기 기록: %APPDATA%\\" + Product.Key + ")\r\n");
-    written.Add("installed.ini"); written.Add("install.lst"); written.Add("setup.log");
-    Common.WriteLinesFresh(dir, Path.Combine(dir, "install.lst"), written);
+
+    string previous = o.NoReg ? null : Common.PreviousMachineInstall();
+    long bytes=0;
+    var written=new List<string>();
+    using (var update=new FileUpdate(dir,owned,r)) {
+      using (var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("payload.zip"))
+      using (var zip=new ZipArchive(s,ZipArchiveMode.Read)) {
+        foreach (var e in zip.Entries) {
+          if (e.FullName.EndsWith("/")) continue;
+          string rel=e.FullName.Replace('/', '\\');
+          string staged=update.Stage(rel);
+          using (var src=e.Open())
+          using (var dst=new FileStream(staged,FileMode.CreateNew,FileAccess.Write,FileShare.None)) {
+            src.CopyTo(dst);
+            if (dst.Length!=e.Length) throw new InvalidDataException("설치 파일의 크기가 맞지 않습니다. " + rel);
+          }
+          File.SetLastWriteTime(staged,e.LastWriteTime.DateTime);
+          written.Add(rel); bytes+=e.Length;
+          progress(2 + 52 * written.Count / Math.Max(1,zip.Entries.Count), "파일 준비 중  " + rel);
+        }
+      }
+      Common.WriteTextFresh(dir,update.Stage("installed.ini"),
+        "[" + Product.ListName + "]\r\nversion=" + Product.Version + "\r\ninstalled=" + DateTime.Now.ToString("s") + "\r\n" +
+        "; 이 파일이 있으면 설치판으로 동작합니다 (내 설정·이어보기 기록은 %APPDATA%\\" + Product.Key + ")\r\n");
+      written.Add("installed.ini");written.Add("setup.log");written.Add("install.lst");
+      Common.WriteLinesFresh(dir,update.Stage("setup.log"),r.Log);
+      Common.WriteLinesFresh(dir,update.Stage("install.lst"),written);
+      progress(56, "실행 중인 틀음을 닫는 중");
+      Common.CloseAll(o.NoReg && Product.TestOldUserDir == null ? Common.RunningIn(dir) : Running(dir));
+      update.Apply(written,progress);
+    }
     r.Add("파일 " + (written.Count - 3) + "개 설치");
+    if (!o.NoReg || Product.TestOldUserDir != null) {
+      progress(77, "이전 버전 설정 확인");
+      try { CleanupOldUserInstall(dir, r); }
+      catch (Exception ex) { r.Warn("이전 버전 정리를 마치지 못했습니다. " + ex.Message); }
+    }
 
     if (!o.NoReg) {
       progress(80, "Windows에 등록하는 중");

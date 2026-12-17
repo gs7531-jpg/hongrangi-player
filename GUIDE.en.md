@@ -1,47 +1,72 @@
-# Teureum (틀음) · Windows media player
+# Teureum · 틀음 1.6.0 for Windows x64
 
-Teureum is the name displayed by Hongrangi Player on Windows. Its interface is in Korean. The Windows launcher starts mpv with a Korean subtitle converter, bookmarks, playlists and sound presets. Playback does not require an account.
+Teureum is the name displayed by Hongrangi Player. The interface is in Korean. You can play local files without signing in. The player uses mpv with Korean subtitle conversion and playback controls.
 
-## First playback
+## Open a movie
 
-1. Open [Releases](https://github.com/gs7531-jpg/hongrangi-player/releases). For the stable version, download **HongrangiPlayer-1.5.3-Portable.zip** under Assets. For the 1.6 preview follow [the preview instructions](https://github.com/gs7531-jpg/hongrangi-player#preview).
-2. Extract the entire archive to a fresh, writable folder. Keep the engine, fonts, scripts and executables together. Start **HongrangiPlayer.exe**. Portable mode keeps settings in that folder and does not require an installer.
-3. Drag a local movie into the window or choose **파일 열기** (Open file). **폴더 열기** opens a folder in natural order. **주소 열기** reads the current clipboard as a media address. Use it only for a trusted direct stream.
-4. Press Space to pause, double-click for full screen and press Esc to exit full screen. Right-click to open the menu.
+1. Get [version 1.6.0](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0). For a portable setup, extract **HongrangiPlayer-1.6.0-Portable.zip** into a new writable folder. Keep its files together and start **HongrangiPlayer.exe**. The installer **HongrangiPlayer-1.6.0-Setup.exe** requires Windows administrator approval. You choose file associations in Windows.
+2. The executables are unsigned. Check the download with `Get-FileHash -Algorithm SHA256` and compare it with `SHA256SUMS.txt` on the release page.
+3. Drag a movie onto the player or use **파일 열기** (Open file). **폴더 열기** opens a folder. **주소 열기** reads a direct media address from the clipboard. Only open trusted addresses and playlists.
+4. Move the pointer down to reveal playback controls. Click the elapsed time to jump. Right-click to open the main menu. **F1** opens six pages of shortcuts. Click the page buttons, use the wheel, or press 1 to 6. **F4** edits bindings, and **F9** opens the playback tools.
 
-## Find the control you need
+## Find a line of dialogue
 
-| Task | Action |
+Put subtitles beside the video, for example `Film 1.mp4` and `Film 1.ko.smi`. A different episode, such as `Film 10.smi`, should stay out of the list. Also supported are the subdirectories `sub`, `subs`, `subtitles` and `자막`.
+
+Korean CP949, UTF-8 and BOM-marked UTF-16 SAMI files are supported. The converter separates language classes. For the final cue without an end marker it uses a six-second limit. Add an explicit clear marker if you need a longer final line.
+
+| Task | Control |
 | --- | --- |
-| Go back / forward | Left / Right for 10 seconds, Ctrl + Left / Right for one minute |
-| Check a cut | Pause, then use comma / period to step backward / forward |
-| Adjust speed | C faster, X slower, Z normal |
-| Adjust volume | Up / Down, M to mute |
-| Choose subtitles | Alt + S for tracks, Alt + O to open a file, V to hide or show |
-| Subtitle timing | If text appears too soon, press Alt + Right to delay it by 0.1 s. Alt + Left advances it. Slash resets the offset. |
-| Sound timing | Ctrl + Up / Down to adjust. Question mark resets the offset. |
-| Save a scene | Ctrl + B to add a bookmark, F6 to return to it |
-| Repeat a passage | Left bracket marks A, right bracket marks B, backslash clears both |
-| View or save a queue | F2 shows the queue, F5 saves or loads playlists |
-| Improve dialogue | F7 opens sound options. Choose **대사 또렷하게** for clearer dialogue or **밤에 보기** for night listening. |
-| Diagnose stutter | Tab shows playback statistics. Ctrl + H toggles hardware decoding. Compare the same scene twice. |
-| Leave the player | Q exits with resume enabled. |
+| Choose subtitles | Alt + S selects a track. Alt + O loads a file. V toggles visibility. |
+| Watch in two languages | Alt + D selects an upper track. Alt + V toggles that track. |
+| Text appears too early | Delay the main track by 0.1 seconds with Alt + Right. Alt + Left advances it. Slash resets it. |
+| Keep the offset for this movie | Ctrl + Alt + S saves the primary offset. Reset with slash and save again to remove it. Moving the file changes its identifier. |
+| Adjust the upper track | Ctrl + Alt + Left or Right, Ctrl + Alt + slash to reset |
+| Change size and position | Alt + equals or minus, Alt + Up or Down. Alt + Home resets both. |
+| Go to a spoken line | Alt + E opens **자막 탐색기**. Ctrl + F searches. Press Enter to jump. |
+| Move between lines | Ctrl + comma or Ctrl + period |
+| Repeat one line | Alt + R while the subtitle is visible. Repeat the shortcut to clear. |
 
-### Preview controls (1.6)
+**Alt + T** reads visible primary text subtitles for this file. It starts off, uses the Windows default sound device and needs an installed Microsoft desktop voice for Korean or English. It synthesizes speech in memory. Pausing, muting, hiding subtitles or seeking stops the current line. A new cue interrupts a long one. The limit is 512 UTF-8 bytes per cue. Diagnostic logs can contain text and paths.
 
-F8 or the sliders icon opens **빠른 조절**. Choose a row with Up / Down. Use Left / Right to adjust the value, 0 to reset that row and Esc to close. The rows are speed, subtitle delay, subtitle size, audio delay, brightness, contrast and saturation. The reset-all button affects those seven values. In small windows use the page arrows. F1 opens keyboard help, with Left / Right or 1–5 to switch categories.
+The explorer reads external, local, text-based subtitles from a drive letter. It handles converted SAMI, SubRip, WebVTT, ASS and SSA, with an 8 MiB input limit and up to 20,000 cues. It simplifies styling in the list. Embedded or image-based subtitles may only offer navigation commands. Their behavior depends on the track.
 
-On the home screen, × removes a recent entry from the list. It does not delete the movie or its saved playback position. Network addresses are excluded from this home list. Bookmarks and playlists are separate files and can contain paths or stream addresses.
+## Playback, image and sound
 
-## Korean subtitles
+| Task | Control |
+| --- | --- |
+| Pause or go full screen | Space pauses. Double-click or Enter toggles full screen. Esc leaves it. |
+| Seek | Left or Right moves 10 seconds. Hold Ctrl for one minute or Shift for five. |
+| Type a time | G accepts seconds, `1:30`, `1:02:03.5` or a relative offset such as `-5`. Press Enter to go, Esc to cancel. |
+| Check one frame | Comma goes back. Period or F goes forward. |
+| Loop a passage | Left bracket sets A, right bracket sets B, backslash clears both. Alt with the bracket or brace keys nudges the ends. |
+| Speed | C faster, X slower, Z normal |
+| Small window | P switches to a small, always-on-top window. P again restores the previous mode. |
+| Zoom and pan | Plus or minus changes zoom. Alt + Shift + arrows pans. 0 resets zoom and pan. |
+| Panoramic video | Use Ctrl + Alt + V for monoscopic 2:1 equirectangular footage with the default GPU renderer. Alt-drag or use Alt + Shift + arrows. Plus and minus control the field of view from 40° to 120°. Press 0 to face forward at 90°. The view resets between files. Stereo layouts and headset tracking are unsupported. |
+| Go to a chapter | Open F9 → 재생목록과 기록 → 챕터로 이동 for media with chapters. |
+| Aspect and rotation | A cycles aspect ratio. R rotates. Ctrl + F6 through F10 chooses a ratio. Ctrl + R resets geometry and picture adjustments. |
+| Save a frame | Ctrl + E includes subtitles. Ctrl + Shift + E captures the video alone. Ctrl + G chooses PNG, JPG or WebP, or a sequence of 3, 5 or 10 frames during playback. |
+| Sound | Up or Down changes volume. M mutes. Ctrl + Up or Down adjusts audio delay. Question mark resets the delay. |
 
-Put the subtitles beside the movie. For example, use `Film 1.mp4` with `Film 1.smi` or `Film 1.ko.smi`. The preview ignores `Film 10.smi` for that movie. Korean and English SAMI classes appear as separate tracks. An explicit end marker is respected. If the final line has no clear marker the preview limits that last line to six seconds. For unusually long closing credits, add an explicit clear marker. If detection fails, load the file with Alt + O.
+**F8** opens **빠른 조절** for speed, subtitle timing and size, audio delay, brightness, contrast and saturation. Drag a slider, use the wheel or press arrow keys. Press 0 to reset the current row. **모두 초기화** resets all seven rows. Narrow windows use three pages.
+
+**F7** offers presets, dialogue enhancement and night listening. In **F10** use Left and Right to select one of ten frequency bands and Up and Down to adjust from −12 to +12 dB. Press 0 to reset a band. **내 설정 저장** (Ctrl + S) saves your curve. **불러오기** (Ctrl + O in this panel) applies it. Filters start off on a new launch.
+
+## Your files
+
+- Ctrl + B adds a bookmark. F6 lists the scenes. Click a blue flag above the seek rail to return to a scene. Closely spaced flags may merge visually. F6 retains the full list.
+- F2 opens the current queue. F5 saves or loads UTF-8 M3U8 lists. Paths inside the playlist folder can be relative. Reusing a name creates a numbered copy.
+- Ctrl + J manages up to eight recent local entries. Ctrl + Shift + J hides the list and pauses collection across restarts. Removing entries leaves the media and resume data intact. Resume files, saved lists and bookmarks are separate and may contain private information. Avoid sharing a used portable directory.
+- Installed settings live in `%APPDATA%\HongrangiPlayer`. Portable settings live in `portable_config`. Use `user.conf` for preferences. Custom hotkeys use `input.conf` in the installed user directory or `input.user.conf` in portable mode. The default configuration remains in the application folder.
+- Screenshots go to `Pictures\틀음` or the older `Pictures\홍랑이 플레이어` when it already exists. The player does not transmit usage statistics or perform automatic updates.
 
 ## Troubleshooting and rollback
 
-- For a blank picture or stuttering, try Ctrl + H and check Tab. The preview tries CPU decoding for 3840–4096 pixel-wide H.264 up to 30 fps on systems reporting at least 16 logical processors when using the default decoder setting. This is a heuristic, not a performance guarantee.
-- Keep the stable copy in its own folder. To roll back, close the preview and open the stable copy. Do not replace or delete the previous configuration.
-- If reporting a bug, include the version, Windows version, media format, and the shortest reproducible sequence. Keep private movies, personal file paths, access links, full logs and history files out of public posts.
+- Check statistics with Tab. Try Ctrl + H to switch decoding on the same scene. Shift + B reduces processing and Shift + N restores it.
+- With at least 16 logical processors, `hwdec=auto-safe` and a known frame rate, 3840–4096 pixel-wide H.264 files up to 30 fps use CPU decoding. Above 30 and up to 61 fps, the switch requires the default output and decoder options. It uses eight software decoding threads and a lighter upscaler while keeping the same renderer. Other codecs keep their normal decoder. This can increase CPU usage and power consumption. Ctrl + H switches the decoder. To opt out of automatic H.264 switching, put `script-opts-append=teureum-4k=off` in `user.conf` and restart.
+- For video at least 3840 pixels wide, the player reduces post-processing. Ctrl + Alt + H restores the original picture settings for this file. Detected PQ or HLG transfer characteristics also trigger restoration.
+- Back up your personal settings before upgrading. Keep each portable version in a separate directory. Close the new version to return to the old folder. A failed file swap during setup attempts to restore the previous files. If setup reports incomplete recovery, keep its recovery directory.
+- [Report an issue](https://github.com/gs7531-jpg/hongrangi-player/issues/new/choose) with the version, Windows build, file type and shortest steps. Omit private files, absolute paths, account details, stream addresses and full logs.
 
-[Report a problem or share feedback](https://github.com/gs7531-jpg/hongrangi-player/issues/new/choose) · [Contribute](https://github.com/gs7531-jpg/hongrangi-player/blob/main/CONTRIBUTING.md)
-
+[Korean manual](사용설명서.txt) · [Playback checks](https://github.com/gs7531-jpg/hongrangi-player/blob/v1.6.0/docs/QA.md) · [Component notices](라이선스/NOTICE.txt)
