@@ -1,6 +1,20 @@
 # 틀음 · Teureum
 
-**영화를 보다가 놓친 대사를 찾아 다시 들을 수 있는 Windows 플레이어입니다.** 한글과 영어 자막을 위아래로 띄우고, 원하는 대사를 검색하거나 한 문장만 반복할 수 있습니다.
+**자막을 가리고, 방금 들은 한 문장을 내 목소리로.** Windows에서 영어나 일본어를 들을 때 원어와 번역을 나란히 확인하고, 놓친 대사를 찾아 반복할 수 있습니다.
+
+**[3분 체험에 참여하기](https://github.com/gs7531-jpg/hongrangi-player/issues/1)** · [F11 어학 연습 시험판 사용법](study/README.md) · [English quick start](GUIDE.en.md)
+
+**듣기 연습**　영상을 열고 **Alt+S**로 원어를, **Alt+D**로 번역을 고릅니다. **Alt+R**로 한 문장을 반복하고 **Alt+V**로 번역을 가려 보세요.
+
+**Study 1 시험판 전용**　**F11**에서 대사 끝에 멈추기를 켜고 **Alt+J**로 다시 듣습니다. 기존 자막에는 AI 설치가 필요 없습니다. 선택 설치하면 로컬 영어·일본어 파일을 미리 분석해 한국어 자막을 표시하고 SRT 초안을 저장합니다. 처리 중 대기와 오역이 있을 수 있습니다. [릴리스 목록에서 Study 1 선택](https://github.com/gs7531-jpg/hongrangi-player/releases) · [시험 범위와 모델 용량](study/README.md)
+
+<details><summary>어학 연습 메뉴 보기 · Study menu</summary>
+
+![틀음 F11 어학 연습 메뉴와 예문](docs/study.jpg)
+
+</details>
+
+**일반 재생용 정식판**에는 F11 연습 메뉴가 없습니다.
 
 **[1.6.0 설치판 받기](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.6.0/HongrangiPlayer-1.6.0-Setup.exe)**　·　**[휴대용 ZIP 받기](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.6.0/HongrangiPlayer-1.6.0-Portable.zip)**　·　[변경 기록](CHANGELOG.md)　·　[English guide](GUIDE.en.md)
 

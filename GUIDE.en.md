@@ -2,6 +2,12 @@
 
 Teureum is the name displayed by Hongrangi Player. The interface is in Korean. You can play local files without signing in. The player uses mpv with Korean subtitle conversion and playback controls.
 
+## One line at a time · Study preview
+
+Choose the **Study 1** portable ZIP on the [releases page](https://github.com/gs7531-jpg/hongrangi-player/releases) for the F11 study menu. The stable 1.6.0 links below are for regular playback. Both versions let you choose a subtitle with **Alt+S**, add another with **Alt+D**, loop with **Alt+R** and hide the translation with **Alt+V**.
+
+Study adds **Alt+P** to pause at the end of a line and **Alt+J** to replay it. Optional local models can draft Korean captions from English and Japanese audio. Expect buffering and translation errors. [Setup and test notes](study/README.md) · [Tell us about one line you tried](https://github.com/gs7531-jpg/hongrangi-player/issues/1).
+
 ## Open a movie
 
 1. Get [version 1.6.0](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0). For a portable setup, extract **HongrangiPlayer-1.6.0-Portable.zip** into a new writable folder. Keep its files together and start **HongrangiPlayer.exe**. The installer **HongrangiPlayer-1.6.0-Setup.exe** requires Windows administrator approval. You choose file associations in Windows.
