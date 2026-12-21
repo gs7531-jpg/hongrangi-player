@@ -1,12 +1,12 @@
 # Study 4 · Build and verify
 
-[Tagged source](https://github.com/gs7531-jpg/hongrangi-player/tree/v1.6.0-study.4) · [Stable 1.6.0 base](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0) · [Study 4 release](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0-study.4) · [Test notes](Study-4-QA.md)
+[Tagged source](https://github.com/gs7531-jpg/hongrangi-player/tree/v1.6.1-study.4) · [Stable 1.6.1 base](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.1) · [Study 4 release](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.1-study.4) · [Test notes](Study-4-QA.md)
 
 **정식판의 파일은 그대로 두고 새 폴더에 연습 기능을 추가합니다.** `Build-Study.ps1`은 과거 Study 1의 파일 목록만 포함합니다. Study 4 전체를 만들 때는 아래 절차를 사용합니다.
 
 ## Assemble a portable copy
 
-1. Obtain a clean checkout of `v1.6.0-study.4`. Use the [stable build instructions](../README.md#build) to inspect the base. For the matching distributed binaries, verify the 1.6.0 portable ZIP before extracting to an empty writable folder. Its SHA-256 is `da1d40335b4e0d7bd26e43d90684e56802d44865a87483778c968ae8055ceb1a`.
+1. Obtain a clean checkout of `v1.6.1-study.4`. Use the [stable build instructions](../README.md#build) to inspect the base. For the matching distributed binaries, verify the 1.6.1 portable ZIP before extracting to an empty writable folder. Compare its hash with [SHA256SUMS.txt](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.6.1/SHA256SUMS.txt) from the stable release.
 2. Copy `portable_config/scripts/hongrangi-study.lua` and the `study` folder from this tag to the same paths under that new folder. Include all the Python modules, both TSV files, notices and documentation. The source tree contains no prebuilt correction helper. Keep personal settings, histories and models outside the ZIP.
 3. For **Alt+U**, compile [ReviewPane.cs](ReviewPane.cs) in the new folder. Use a trusted Windows x64 .NET Framework 4.x compiler and the base icon. In PowerShell, from the folder containing `HongrangiPlayer.exe`, check that the output name is unused first.
 

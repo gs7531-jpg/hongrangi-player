@@ -24,8 +24,8 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("틀음 동영상 플레이어 설치 프로그램")]
 [assembly: AssemblyCompany("홍랑")]
 [assembly: AssemblyCopyright("틀음 · mpv 엔진 기반 (GPLv2+)")]
-[assembly: AssemblyVersion("1.6.0.0")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.6.1.0")]
+[assembly: AssemblyFileVersion("1.6.1.0")]
 
 class SetupOptions {
   public string Dir = Product.DefaultDir;

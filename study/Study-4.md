@@ -1,6 +1,6 @@
 # 틀음 Study 4 · 일본어 영상에 한국어 자막 붙이기
 
-[Study 4 시험판](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0-study.4)을 별도 폴더에 풀고 로컬 파일을 재생한 뒤 **F11**을 누르세요. 일반 듣기 연습은 바로 할 수 있습니다. 아래 표의 자막 도우미는 [Python 설정](README.md#pair)이 필요하고, 새 번역이나 음성 인식에는 [모델 수동 준비](MODELS.md)가 추가로 필요합니다. 설치가 끝나면 다시 실행하세요.
+[Study 4 시험판](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.1-study.4)을 별도 폴더에 풀고 로컬 파일을 재생한 뒤 **F11**을 누르세요. 일반 듣기 연습은 바로 할 수 있습니다. 아래 표의 자막 도우미는 [Python 설정](README.md#pair)이 필요하고, 새 번역이나 음성 인식에는 [모델 수동 준비](MODELS.md)가 추가로 필요합니다. 설치가 끝나면 다시 실행하세요.
 
 | 영상에 있는 자료 | F11에서 고를 메뉴 | 결과 |
 |---|---|---|

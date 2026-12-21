@@ -27,7 +27,7 @@ function Invoke-TeureumCompiler([string]$exe,[string]$cwd,[string[]]$options){
 function Assert-TeureumApplication([string]$File){
   $item=Get-Item -LiteralPath $File -ErrorAction Stop
   $info=$item.VersionInfo
-  if($info.FileVersion -cne '1.6.0.0' -or $info.ProductVersion -cne '1.6.0.0' -or
+  if($info.FileVersion -cne '1.6.1.0' -or $info.ProductVersion -cne '1.6.1.0' -or
      $info.IsPreRelease -or $info.ProductName -cne '틀음' -or
      $info.InternalName -cne $item.Name -or $info.OriginalFilename -cne $item.Name){
     throw "Unexpected application metadata for $($item.Name): $($info.FileVersion) / $($info.OriginalFilename)"

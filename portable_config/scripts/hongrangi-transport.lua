@@ -5,7 +5,7 @@ local draw = require 'mp.assdraw'
 local utils = require 'mp.utils'
 local bar = mp.create_osd_overlay('ass-events')
 local active, shown, bound, drag, hover = false, false, false, nil, nil
-local seek, volume, zones, view = nil, nil, {}, {}
+local zones, view = {}, {}
 local thumb, thumbVisible = {}, false
 local redraw, update, refreshZone, unbind
 local cream, accent, muted, ink = 'F3F8FF', '77AAFF', 'C7BDB7', '1E1510'
@@ -39,6 +39,13 @@ local function locate()
   end
   return nil,p
 end
+-- Register one input section, clipped to the controls by mpv itself.
+-- Regular Lua key bindings allow the VO to steal drags after a few pixels.
+local section='teureum-transport'
+local pressed, flash
+local function targetTime(f,dur)
+  return math.min(math.max(0,dur-.05),clamp(f,0,1)*dur)
+end
 local function scrub(z,p,complete)
   if not z or not p.x then return end
   local f=clamp((p.x-z.left)/(z.right-z.left),0,1)
@@ -46,33 +53,43 @@ local function scrub(z,p,complete)
     mp.set_property_number('volume',math.floor(100*f+.5))
     mp.set_property_native('mute',false)
   elseif z.id=='timeline' and prop('duration')>0 then
-    local value=math.min(math.max(0,prop('duration')-.05),f*prop('duration'))
-    if complete or not z.last or mp.get_time()-z.last>.09 then
-      mp.commandv('seek',value,complete and 'absolute+exact' or 'absolute+keyframes')
-      z.last=mp.get_time()
+    z.fraction=f
+    local now=mp.get_time()
+    local dur=prop('duration')
+    local value=targetTime(f,dur)
+    -- A click needs just the final exact seek. Preview only during motion.
+    if complete then
+      mp.commandv('seek',value,'absolute+exact')
+    elseif math.abs(p.x-z.origin)>=2 and (not z.last or now-z.last>=.055) then
+      mp.commandv('seek',value,'absolute+keyframes')
+      z.last=now
     end
   end
 end
-local pressed
 local function click(e)
+  if not bound or not active or panel() then return end
+  if not shown then flash() end
   local z,p=locate()
   if e.event=='down' then
     pressed=z and z.id
-    if z and z.left then drag=z;scrub(drag,p,false) end
-  elseif e.event=='up' or e.event=='press' then
-    if not e.canceled then
-      if drag or (z and z.left) then scrub(drag or z,p,true)
-      elseif z and z.action and (pressed==z.id or e.event=='press') then z.action() end
+    drag=z and z.left and z or nil
+    if drag then
+      drag.origin,drag.last=p.x,nil
+      scrub(drag,p,false)
+      update()
     end
+  elseif e.event=='up' or e.event=='press' then
+    local held,first=drag,pressed
     drag,pressed=nil,nil
-    update()
+    if not e.canceled then
+      if held or (e.event=='press' and z and z.left) then scrub(held or z,p,true)
+      elseif z and z.action and (first==z.id or e.event=='press') then z.action() end
+    end
+    flash()
   end
 end
 unbind=function()
-  if bound then
-    for _,name in ipairs({'click','dbl','up','down'}) do mp.remove_key_binding('strip-'..name) end
-    bound=false
-  end
+  if bound then mp.disable_key_bindings(section);bound=false end
   drag,pressed=nil,nil
 end
 local function wheel(d)
@@ -81,18 +98,27 @@ local function wheel(d)
   elseif z and z.id=='speed' then mp.set_property_number('speed',clamp(prop('speed')+d*.1,.25,4))
   else mp.commandv('add','volume',d*5) end
 end
+mp.add_key_binding(nil,'strip-click',click,{complex=true})
+mp.set_key_bindings({
+  {'MBTN_LEFT','script-binding '..mp.script_name..'/strip-click'},
+  {'MBTN_LEFT_DBL','ignore'},
+  {'WHEEL_UP',function()wheel(1)end},
+  {'WHEEL_DOWN',function()wheel(-1)end},
+},section,'force')
 refreshZone=function()
-  local z,p=locate()
-  hover=z and z.id
-  if shown and (drag or (p.hover and view.zone and p.y>=view.zone)) and not panel() then
-    if not bound then
-      bound=true
-      mp.add_forced_key_binding('MBTN_LEFT','strip-click',click,{complex=true})
-      mp.add_forced_key_binding('MBTN_LEFT_DBL','strip-dbl',function() end)
-      mp.add_forced_key_binding('WHEEL_UP','strip-up',function()wheel(1)end)
-      mp.add_forced_key_binding('WHEEL_DOWN','strip-down',function()wheel(-1)end)
-    end
-  else unbind() end
+  local z=locate()
+  hover=drag and drag.id or (z and z.id)
+end
+local function bindArea(w,h,top)
+  local y=math.max(0,math.floor(top))
+  if not bound or view.w~=w or view.h~=h or view.top~=y then
+    mp.set_mouse_area(0,y,w,h,section)
+    view.w,view.h,view.top=w,h,y
+  end
+  if not bound then
+    mp.enable_key_bindings(section,'')
+    bound=true
+  end
 end
 local function paint()
   if not shown then return end
@@ -159,10 +185,14 @@ local function paint()
   local mute=mp.get_property_native('mute')
   local speed=prop('speed',1)
   local x2=W-pad
-  local now=pad+(x2-pad)*(dur>0 and clamp(pos/dur,0,1) or 0)
   local pointer=mp.get_property_native('mouse-pos') or {}
   local zone=guide-13
-  view.zone=zone*k
+  local hitTop=guide-19
+  view.zone=hitTop*k
+  bindArea(w,h,view.zone)
+  local held=drag and drag.id=='timeline' and drag.fraction
+  if held then pos=targetTime(held,dur) end
+  local now=pad+(x2-pad)*(held or (dur>0 and clamp(pos/dur,0,1) or 0))
   -- A gradual falloff above the strip keeps subtitles readable over light frames.
   for i=0,27 do
     local y0=zone-28+i
@@ -187,7 +217,7 @@ local function paint()
         end
       end
     end
-    seek=register('timeline',pad-5,guide-13,x2+5,guide+12,nil,nil,pad,x2)
+    register('timeline',pad-7,hitTop,x2+7,guide+(compact and 11.5 or 17),nil,nil,pad,x2)
     local thick=(hover=='timeline' or (drag and drag.id=='timeline')) and 3.5 or 2
     rect(pad,guide-thick,x2,guide+thick,'685C53',thick)
     local ranges=(mp.get_property_native('demuxer-cache-state') or {})['seekable-ranges'] or {}
@@ -269,7 +299,7 @@ local function paint()
   x=x+21
   local volumeWidth=W>=985 and 76 or (W>=865 and 52 or 0)
   if volumeWidth>0 then
-    volume=register('volume',x-5,y-14,x+volumeWidth+5,y+14,string.format('%d%%',math.floor(vo+.5)),nil,x,x+volumeWidth)
+    register('volume',x-5,y-14,x+volumeWidth+5,y+14,string.format('%d%%',math.floor(vo+.5)),nil,x,x+volumeWidth)
     local endx=x+volumeWidth*clamp(vo/100,0,1)
     rect(x,y-1.6,x+volumeWidth,y+1.6,'74675E',1.6)
     rect(x,y-1.6,endx,y+1.6,mute and muted or cream,1.6)
@@ -341,7 +371,7 @@ local function paint()
   end
   if hover=='timeline' and dur>0 and pointer.x then
     local f=clamp((pointer.x/k-pad)/(x2-pad),0,1)
-    local sec=dur*f
+    local sec=targetTime(held or f,dur)
     hint,xc=clock(sec,true),pointer.x/k
     if thumb.width and thumb.height and not thumb.disabled and thumb.width>0 and
         thumb.height>0 and w>thumb.width+30 and h>thumb.height+(H-guide+60)*k then
@@ -351,7 +381,7 @@ local function paint()
       thumbVisible=true
     else hideThumb() end
   else hideThumb() end
-  if hint and not drag then
+  if hint and (not drag or drag.id=='timeline') then
     local n=0
     for ch in hint:gmatch('[%z\1-\127\194-\244][\128-\191]*') do n=n+(#ch>1 and 14 or 8.5) end
     n=math.min(W-16,n+27)
@@ -376,14 +406,15 @@ end
 local function hide()
   if shown then
     shown=false
-    hover=nil;zones={};hideThumb();unbind()
+    -- Leave the area armed on auto-hide so a fast first drag is captured.
+    hover=nil;zones={};hideThumb()
     bar:remove()
     view.margin=0
     mp.set_property_number('user-data/teureum/margin',0)
   end
 end
 update=function()
-  if not active or panel() or mp.get_property_native('idle-active') then hide();return end
+  if not active or panel() or mp.get_property_native('idle-active') then hide();unbind();return end
   local mouse=mp.get_property_native('mouse-pos') or {}
   local over=mouse.hover and view.zone and mouse.y>=view.zone
   if mp.get_property_native('pause') or not mp.get_property_native('vid') or
@@ -391,7 +422,7 @@ update=function()
     if not shown then shown=true;paint() else invalidate() end
   else hide() end
 end
-local function flash()
+flash=function()
   visibleUntil=mp.get_time()+1.9
   update()
 end
@@ -402,12 +433,18 @@ mp.observe_property('mouse-pos','native',function()
   if shown then refreshZone() end
   if p.hover then flash() else update() end
 end)
-for _,key in ipairs({'pause','duration','volume','mute','speed','fullscreen','osd-dimensions',
+for _,key in ipairs({'pause','duration','volume','mute','speed',
  'sid','sub-visibility','ab-loop-a','ab-loop-b','user-data/teureum/bookmarks','chapter-list','user-data/uosc/menu/type','user-data/teureum/panel','idle-active','eof-reached'}) do
   mp.observe_property(key,'native',update)
 end
+-- Keep the hitbox current when the window is resized while the bar is hidden.
+for _,key in ipairs({'fullscreen','osd-dimensions','display-hidpi-scale'}) do
+  mp.observe_property(key,'native',function()
+    if active then flash() end
+  end)
+end
 mp.register_event('file-loaded',function() active=true;flash() end)
-mp.register_event('end-file',function()active=false;hide()end)
+mp.register_event('end-file',function()active=false;hide();unbind()end)
 mp.register_event('seek',flash)
 mp.add_key_binding(nil,'flash',flash)
 mp.add_periodic_timer(.1,function()

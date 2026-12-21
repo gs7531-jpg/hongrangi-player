@@ -12,7 +12,7 @@ if(!$IsWindows){throw 'Use Windows x64.'}
 $dir=[IO.Path]::GetFullPath($Destination,$PWD.Path)
 if(Test-Path -LiteralPath $dir){throw 'Choose a new directory for the sample files.'}
 $exe=Get-Item -LiteralPath (Join-Path $AppDir 'HongrangiSubtitles.exe')
-if($exe.VersionInfo.FileVersion -ne '1.6.0.0'){throw 'Check the version of HongrangiSubtitles.exe.'}
+if($exe.VersionInfo.FileVersion -ne '1.6.1.0'){throw 'Check the version of HongrangiSubtitles.exe.'}
 [Text.Encoding]::RegisterProvider([Text.CodePagesEncodingProvider]::Instance)
 $utf=[Text.UTF8Encoding]::new($false)
 [void][IO.Directory]::CreateDirectory($dir)

@@ -21,8 +21,8 @@ using Microsoft.Win32;
 [assembly: AssemblyDescription("틀음 동영상 플레이어")]
 [assembly: AssemblyCompany("홍랑")]
 [assembly: AssemblyCopyright("틀음 · mpv 엔진 기반 (GPLv2+)")]
-[assembly: AssemblyVersion("1.6.0.0")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.6.1.0")]
+[assembly: AssemblyFileVersion("1.6.1.0")]
 
 [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99")]
 interface IPropertyStore {

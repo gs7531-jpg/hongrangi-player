@@ -1,3 +1,5 @@
+[1.6.1 재생바 수정 시험](Seekbar.md) · 아래 기록은 1.6.0 시험 당시의 결과입니다.
+
 # 틀음 1.6.0 재생·설치 시험
 
 [시험한 소스](https://github.com/gs7531-jpg/hongrangi-player/tree/v1.6.0) · [Windows 배포 파일](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0) · [빌드 및 시험 명령](../README.md#build) · [다른 결과 제보](https://github.com/gs7531-jpg/hongrangi-player/issues/new/choose)

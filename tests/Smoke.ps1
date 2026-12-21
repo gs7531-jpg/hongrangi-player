@@ -17,7 +17,7 @@ $null=[IO.Directory]::CreateDirectory($media)
 if(Test-Path -LiteralPath "$app\installed.ini"){throw 'Expected a portable build.'}
 foreach($name in 'HongrangiEngine.exe','HongrangiPlayer.exe','HongrangiPicker.exe','HongrangiSubtitles.exe'){
  $info=(Get-Item -LiteralPath "$app\$name").VersionInfo
- if($info.FileVersion -cne '1.6.0.0' -or $info.ProductVersion -cne '1.6.0.0' -or
+ if($info.FileVersion -cne '1.6.1.0' -or $info.ProductVersion -cne '1.6.1.0' -or
     $info.IsPreRelease -or $info.ProductName -cne '틀음' -or
     $info.OriginalFilename -cne $name -or $info.InternalName -cne $name){throw "Check file metadata: $name"}
 }

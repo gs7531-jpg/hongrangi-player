@@ -29,7 +29,7 @@
      360도 보기 셰이더(teureum-panorama.glsl), 자막 도구(HongrangiSubtitles.exe, src\CueReader.cs), 설치·제거 프로그램과 아이콘을 포함합니다.
    - 선택 기능인 자막 읽기는 Windows에 설치된 .NET Framework의 System.Speech와 Microsoft 데스크톱 음성을 호출합니다. 음성 모델은 포함하지 않습니다.
    - 틀음의 소스와 빌드 스크립트는 휴대용 ZIP에 포함되어 있으며 GPL v2 이상으로 배포합니다.
-   - https://github.com/gs7531-jpg/hongrangi-player/tree/v1.6.0
+   - https://github.com/gs7531-jpg/hongrangi-player/tree/v1.6.1
 
 라이선스 전문 (이 폴더에 함께 들어 있음)
 - GPL-2.0.txt, GPL-3.0.txt : mpv 엔진과 이 빌드에 포함된 GPL 라이브러리 (일부 구성요소는 GPL v3 조건)
@@ -40,7 +40,7 @@
 대응 소스 코드 제공
 - 엔진 바이너리는 위 1)의 커밋과 빌드 스크립트 릴리스(20260925)로 만들어진 공개 빌드를 그대로 쓰며,
   그 빌드에 들어간 모든 라이브러리의 버전과 소스 위치는 빌드 저장소의 같은 릴리스에 기록돼 있습니다.
-- 엔진 대응 소스 묶음(1.6.0은 아래 1.2.5 배포본의 엔진 소스를 공유합니다):
+- 엔진 대응 소스 묶음(1.6.1은 아래 1.2.5 배포본의 엔진 소스를 공유합니다):
   https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.2.5/hongrangi-player-1.2.5-engine-source.tar
   (1,155,786,240바이트, SHA-256 C22F962366C8C046412D5F65ACF80A5736D7C1E19E52D195877120532392BFFE)
 - 요청 창구: https://github.com/gs7531-jpg/hongrangi-player/issues

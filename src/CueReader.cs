@@ -11,8 +11,8 @@ using System.Text.RegularExpressions;
 [assembly: AssemblyTitle("틀음 자막 탐색기")]
 [assembly: AssemblyProduct("틀음")]
 [assembly: AssemblyCompany("홍랑")]
-[assembly: AssemblyVersion("1.6.0.0")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.6.1.0")]
+[assembly: AssemblyFileVersion("1.6.1.0")]
 
 static class CueReader {
   const int MaxBytes = 8 * 1024 * 1024;

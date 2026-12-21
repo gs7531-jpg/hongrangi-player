@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("틀음 열기")]
 [assembly: AssemblyProduct("틀음")]
 [assembly: AssemblyCompany("홍랑")]
-[assembly: AssemblyVersion("1.6.0.0")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.6.1.0")]
+[assembly: AssemblyFileVersion("1.6.1.0")]
 
 static class Picker {
   const string VIDEO = "*.mp4;*.mkv;*.avi;*.mov;*.wmv;*.flv;*.webm;*.m4v;*.mpg;*.mpeg;*.ts;*.m2ts;*.mts;*.3gp;*.3g2;*.ogv;*.vob;*.rm;*.rmvb;*.asf;*.divx;*.f4v;*.mxf;*.dav;*.tp";

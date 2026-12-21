@@ -1,5 +1,12 @@
 # 틀음 변경 기록 · Changelog
 
+## [1.6.1 · 재생바 드래그 수정](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.1) · 2026-12-21
+
+- 작은 창에서 재생바 대신 창이 끌려가거나 전체화면에서 탐색이 끊기던 문제를 고쳤습니다. 영상 본문으로 창을 옮기는 동작은 유지합니다.
+- 재생바를 잡을 수 있는 범위를 위아래로 넓혔습니다. 드래그 중 손잡이와 시간이 마우스를 따라가고, 버튼을 놓으면 해당 시각으로 이동합니다.
+- [Study 4 수정판](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.1-study.4)에도 같은 수정이 들어갔습니다. 일본어 자막 처리와 모델 설정은 그대로입니다.
+- Fixed interrupted timeline dragging in both windowed and fullscreen playback. [Reproduction and results](https://github.com/gs7531-jpg/hongrangi-player/blob/v1.6.1/docs/Seekbar.md)
+
 ## [Study 4 · 어학 연습 시험판](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0-study.4) · 2026-12-21
 
 - 정확한 일본어 자막이 있다면 원문 시각을 유지해 한국어 SRT를 만듭니다. 음성으로 작업할 때는 재생용 미리 읽기와 파일 전체 저장을 나눴습니다.

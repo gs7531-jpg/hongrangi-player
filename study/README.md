@@ -1,12 +1,12 @@
 # 틀음 Study 4 · 한 문장을 듣고, 가리고, 다시 말하기
 
-[휴대용 시험판과 해시](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0-study.4) · [정식판 1.6.0](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0) · [일본어 자막 사용법](Study-4.md) · [검증 결과](Study-4-QA.md) · [한 줄 피드백](https://github.com/gs7531-jpg/hongrangi-player/issues/1)
+[휴대용 시험판과 해시](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.1-study.4) · [정식판 1.6.1](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.1) · [일본어 자막 사용법](Study-4.md) · [검증 결과](Study-4-QA.md) · [한 줄 피드백](https://github.com/gs7531-jpg/hongrangi-player/issues/1)
 
 **Windows 64비트용 시험판입니다.** 플레이어와 연습 메뉴는 ZIP에 들어 있습니다. 기존 자막의 재생과 반복에는 회원 가입, 마이크, AI 설치가 필요 없습니다. 아래 1단계만으로 시작할 수 있습니다.
 
 ## 1. 자막이 있는 영상으로 시작하기
 
-기존 설치와 다른 폴더에 휴대용 ZIP을 전부 풀고 `HongrangiPlayer.exe`를 실행하세요. 기존 플레이어 1.6.0에 연습 메뉴를 추가한 버전입니다. 실행 파일은 서명되지 않았습니다. 내려받은 ZIP의 SHA-256을 릴리스의 목록과 대조하세요.
+기존 설치와 다른 폴더에 휴대용 ZIP을 전부 풀고 `HongrangiPlayer.exe`를 실행하세요. 기존 플레이어 1.6.1에 연습 메뉴를 추가한 버전입니다. 실행 파일은 서명되지 않았습니다. 내려받은 ZIP의 SHA-256을 릴리스의 목록과 대조하세요.
 
 1. 자막이 있는 로컬 영상을 열고 **Alt+S**로 원어, **Alt+D**로 한국어 자막을 선택하세요. 다른 이름의 파일은 **Alt+O**로 불러올 수 있습니다.
 2. **F11 → 대사 끝에서 멈추기**를 켜세요. **Alt+P**로도 켜고 끕니다. 작은 창은 화살표나 휠로 아래 메뉴를 보세요.
@@ -48,7 +48,7 @@
 
 ## English quick start
 
-Extract the [unsigned preview](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0-study.4) to a separate folder. In the Korean UI, open a local video, select both subtitle tracks (**Alt+S**, **Alt+D**) and hide the translation with **Alt+V**. Pause on each line with **Alt+P**, replay with **Alt+J** and continue with **Space**. None of this needs Python.
+Extract the [unsigned preview](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.1-study.4) to a separate folder. In the Korean UI, open a local video, select both subtitle tracks (**Alt+S**, **Alt+D**) and hide the translation with **Alt+V**. Pause on each line with **Alt+P**, replay with **Alt+J** and continue with **Space**. None of this needs Python.
 
 To review aligned SRTs, configure a trusted Windows Python 3.12 x64 interpreter as shown above. Use a new `%LOCALAPPDATA%\Teureum\study.json` only if no setup exists. Choose **저장한 한·일 자막 바로 보기** in **F11**, then **Alt+U** to edit a saved pair. New versions are stored separately. Japanese speech and translation require [manual model setup](MODELS.md). The legacy setup alone is insufficient. See [release checks and limits](Study-4-QA.md) and [source build steps](BUILD.md).
 
