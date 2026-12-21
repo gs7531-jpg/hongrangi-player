@@ -22,3 +22,10 @@ Keep changes focused. Exclude builds, generated subtitle files, caches, local co
 - Check the English guide against the actual Korean control labels.
 - Try F8 with a small window or higher Windows display scaling.
 - Provide a short, original SAMI example that fails to select or clear the expected language.
+
+## Study 4 · 자막 한 줄로 시작하기
+
+- **재현 자료**　직접 만든 짧은 문장과 시작·끝 시각을 적습니다. 두 사람이 겹쳤는지, 파일에 일본어 자막이 이미 있었는지, 재생 중 또는 전체 저장 중이었는지 알려 주세요. 원본 영상과 사적인 대사는 제외합니다.
+- **A useful first test**　Write two short, original SRT cues. Show the expected Korean and mark which times, speaker changes, negations or numbers must survive. Include a case that should stay unresolved. Keep real media and transcripts private.
+- **Fast check**　From a checkout, run `py -3.12 -I -B study/check.py`. This checks timing and protection against overwriting an existing file using temporary fixtures. It needs no model weights. For alignment checks you can append the paths to two simple UTF-8 SRT files with identical cue times.
+- **Deeper checks**　See [Study build and tests](study/BUILD.md) and [measured results](study/Study-4-QA.md). Document the mode, machine, start point, actual versus expected result and any skipped checks. Use the same file and starting conditions for before/after comparisons. Keep your test results separate from language-quality claims.

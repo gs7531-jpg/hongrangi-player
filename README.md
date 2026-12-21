@@ -1,20 +1,38 @@
 # 틀음 · Teureum
 
-**자막을 가리고, 방금 들은 한 문장을 내 목소리로.** Windows에서 영어나 일본어를 들을 때 원어와 번역을 나란히 확인하고, 놓친 대사를 찾아 반복할 수 있습니다.
+**일본어 한 문장을 놓쳤다면, 그 대사만 다시 들어 보세요.** 틀음은 원문과 한국어 자막을 함께 보고, 번역을 가리고, 방금 들은 말을 따라 할 수 있는 Windows용 오픈 소스 동영상 플레이어입니다.
 
-**[Study 1 휴대용 시험판 ZIP 받기](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.6.0-study.1/Teureum-Study-1-Portable.zip)** · [설치 전 확인과 SHA-256](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0-study.1) · **[3분 체험에 참여하기](https://github.com/gs7531-jpg/hongrangi-player/issues/1)** · [F11 어학 연습 시험판 사용법](study/README.md) · [English quick start](GUIDE.en.md)
+[**Study 4 시험판 ZIP**](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.6.0-study.4/Teureum-Study-4-Portable.zip) · [릴리스와 SHA-256](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0-study.4) · [**정식판 1.6.0**](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0) · [English](GUIDE.en.md) · [기여하기](CONTRIBUTING.md)
 
-**듣기 연습**　영상을 열고 **Alt+S**로 원어를, **Alt+D**로 번역을 고릅니다. **Alt+R**로 한 문장을 반복하고 **Alt+V**로 번역을 가려 보세요.
+**For learners of Japanese and English.** Replay a line, hide the translation and try saying it yourself. Study 4 adds local Japanese-to-Korean caption drafts and a way to revisit and correct uncertain lines. [Study guide](study/README.md) · [Build from source](study/BUILD.md) · [Test results and limitations](study/Study-4-QA.md)
 
-**Study 1 시험판 전용**　**F11**에서 대사 끝에 멈추기를 켜고 **Alt+J**로 다시 듣습니다. 기존 자막에는 AI 설치가 필요 없습니다. 선택 설치하면 로컬 영어·일본어 파일을 미리 분석해 한국어 자막을 표시하고 SRT 초안을 저장합니다. 처리 중 대기와 오역이 있을 수 있습니다. [시험판 배포 안내](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0-study.1) · [시험 범위와 모델 용량](study/README.md)
+## 한 문장을 연습하는 세 단계
 
-<details><summary>어학 연습 메뉴 보기 · Study menu</summary>
+1. **원문과 번역을 고릅니다.** Study 4 ZIP을 쓰기 가능한 새 폴더에 풀고 `HongrangiPlayer.exe`로 자막이 있는 동영상을 엽니다. **Alt+S**로 원어를, **Alt+D**로 한국어를 고릅니다.
+2. **자막을 가리고 듣습니다.** **Alt+V**로 번역을 숨기고 **Alt+P**로 대사 끝에서 멈춥니다. 들은 대로 말해 보세요.
+3. **같은 문장을 다시 듣습니다.** **Alt+J**로 다시 듣고 **Alt+V**로 뜻을 확인합니다. **Space**로 다음 대사로 넘어갑니다.
 
-![틀음 F11 어학 연습 메뉴와 예문](docs/study.jpg)
+기존 자막으로 연습하는 데는 Python이나 AI가 필요 없습니다. **[직접 해 보고, 어느 대사에서 불편했는지 알려 주세요.](https://github.com/gs7531-jpg/hongrangi-player/issues/1)** 영상과 실제 대사를 올릴 필요는 없습니다.
 
-</details>
+## Study 4에서 일본어 자막을 다루는 방법
 
-**처음 실행할 때** ZIP을 새 폴더에 풀고 `HongrangiPlayer.exe`를 실행하세요. 아래 **정식판 1.6.0**에는 F11 연습 메뉴가 없습니다.
+| 가지고 있는 자료 | F11에서 선택할 기능 | 준비할 것 |
+|---|---|---|
+| 같은 시각의 일본어와 한국어 SRT | 저장한 한·일 자막 바로 보기 → **Alt+U**로 한 줄을 고쳐 새 버전 저장 | [Python 설정](study/README.md#pair) |
+| 일본어 자막만 있는 파일 | 일본어 원문 번역 저장 → 원문 시각을 유지한 한국어 SRT | [별도 번역 모델](study/MODELS.md) |
+| 일본어 음성만 있는 파일 | 일본어 → 한국어로 재생 중 미리 읽기, 또는 일본어 전체 저장 | [별도 음성·번역 모델](study/MODELS.md) |
+
+예를 들어 일본어가 **ちょっと手伝って** / **もらってもいいかな？** 두 구간으로 나뉘면, 시작과 끝을 유지한 채 **좀 도와** / **줄 수 있을까?**로 이어서 읽을 수 있습니다. [실제 시험 조건](study/Study-4-QA.md) · [원문 처리 코드](study/ja_sources.py) · [교정 창 코드](study/ReviewPane.cs)
+
+![틀음에서 한 문장의 일본어와 한국어를 나란히 교정하는 창](docs/study-4-review.png)
+
+*교정 창의 테스트용 예문입니다. 교정본은 별도 폴더에 저장됩니다.*
+
+> **시험판 안내**　모델은 ZIP에 들어 있지 않습니다. 일본어 자동 번역은 수동 설정이 필요합니다. 로컬 파일을 미리 읽으므로 처음과 탐색 직후에 기다릴 수 있습니다. 겹치는 대화와 짧은 대답은 빠지거나 틀릴 수 있습니다. **F11 → 다음 확인 대사 듣기**로 원음을 확인하세요. [사용 설명서](study/Study-4.md)
+
+## 일반 재생용 정식판 1.6.0
+
+F11 연습 메뉴가 필요 없다면 아래 정식판을 사용하세요. 기존 설치와 시험판은 서로 다른 폴더에 둘 수 있습니다.
 
 **[1.6.0 설치판 받기](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.6.0/HongrangiPlayer-1.6.0-Setup.exe)**　·　**[휴대용 ZIP 받기](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.6.0/HongrangiPlayer-1.6.0-Portable.zip)**　·　[변경 기록](CHANGELOG.md)　·　[English guide](GUIDE.en.md)
 
@@ -79,6 +97,6 @@ To reproduce the MP3 regression, use a trusted local FFmpeg build with `libmp3la
 
 ## 함께 개선하기 · Contributing
 
-[1.6 사용 후기](https://github.com/gs7531-jpg/hongrangi-player/issues/1)　·　[문제 신고와 제안](https://github.com/gs7531-jpg/hongrangi-player/issues/new/choose)　·　[기여 방법](CONTRIBUTING.md)　·　[Windows 소스](src)　·　[Lua 스크립트](portable_config/scripts)　·　[단축키](portable_config/input.conf)
+[듣기 연습 사용 후기](https://github.com/gs7531-jpg/hongrangi-player/issues/1)　·　[문제 신고와 제안](https://github.com/gs7531-jpg/hongrangi-player/issues/new/choose)　·　[기여 방법](CONTRIBUTING.md)　·　[Windows 소스](src)　·　[Lua 스크립트](portable_config/scripts)　·　[단축키](portable_config/input.conf)
 
 틀음 자체 코드는 [GPL v2 이상](LICENSE)으로 배포합니다. 외부 구성요소의 라이선스와 엔진 대응 소스는 [구성요소 고지](라이선스/NOTICE.txt)에 있습니다. Each dependency retains its own license.

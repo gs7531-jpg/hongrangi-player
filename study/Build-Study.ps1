@@ -1,5 +1,6 @@
 #requires -Version 7.2
-# Rebuild from the exact Teureum 1.6.0 portable distribution and this checkout.
+# Historical Study 1 file list only. Use it at tag v1.6.0-study.1.
+# For Study 4 see BUILD.md. This file list omits required modules.
 param([Parameter(Mandatory)][string]$BaseZip,[Parameter(Mandatory)][string]$OutputZip)
 $ErrorActionPreference='Stop'
 $source=(Resolve-Path (Join-Path $PSScriptRoot '..')).Path

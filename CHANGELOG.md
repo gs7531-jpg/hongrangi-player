@@ -1,5 +1,12 @@
 # 틀음 변경 기록 · Changelog
 
+## [Study 4 · 어학 연습 시험판](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0-study.4) · 2026-12-21
+
+- 정확한 일본어 자막이 있다면 원문 시각을 유지해 한국어 SRT를 만듭니다. 음성으로 작업할 때는 재생용 미리 읽기와 파일 전체 저장을 나눴습니다.
+- 불확실한 대사는 따로 표시합니다. **F11 → 다음 확인 대사 듣기**로 다시 듣고 저장한 자막을 **Alt+U**로 고칩니다. 교정 전 자막과 이전 버전은 그대로 남습니다.
+- 기존 자막을 반복해서 듣는 기능은 모델 없이 사용할 수 있습니다. 자동 자막은 [모델 준비](study/MODELS.md)가 필요합니다. [검증 범위와 알려진 한계](study/Study-4-QA.md)
+- The stable 1.6.0 downloads are unchanged. Study 4 is a portable prerelease. [English quick start](GUIDE.en.md)
+
 ## 1.6.0 · 2026-12-18
 
 **한영 자막을 함께 보면서 원하는 대사를 찾아 반복할 수 있습니다.** Windows 64비트용 [설치판과 휴대용 ZIP](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0)을 제공합니다. [한글 사용설명서](사용설명서.txt)와 [English guide](GUIDE.en.md)에 단축키와 설정이 정리되어 있습니다.

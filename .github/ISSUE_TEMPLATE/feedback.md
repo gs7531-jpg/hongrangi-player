@@ -10,3 +10,4 @@ title: "[Feedback] "
 - 하려던 작업 / What were you trying to do?
 - 잘된 점이나 막힌 단계 / What worked or where did you get stuck?
 - 한 가지 바꾸고 싶은 점 / What would make it easier?
+- 자막 문제라면 사용 모드와 대략적인 시각 / For subtitles, which mode and approximate playback time?

@@ -2,11 +2,15 @@
 
 Teureum is the name displayed by Hongrangi Player. The interface is in Korean. You can play local files without signing in. The player uses mpv with Korean subtitle conversion and playback controls.
 
-## One line at a time · Study preview
+## Try one line with Study 4
 
-Choose the **Study 1** portable ZIP on the [releases page](https://github.com/gs7531-jpg/hongrangi-player/releases) for the F11 study menu. The stable 1.6.0 links below are for regular playback. Both versions let you choose a subtitle with **Alt+S**, add another with **Alt+D**, loop with **Alt+R** and hide the translation with **Alt+V**.
+Download the [portable preview](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0-study.4) for Windows x64. Verify the SHA-256 and extract it to a separate writable folder. Run `HongrangiPlayer.exe` and open a local video with subtitles. The regular 1.6.0 release below stays available for general playback.
 
-Study adds **Alt+P** to pause at the end of a line and **Alt+J** to replay it. Optional local models can draft Korean captions from English and Japanese audio. Expect buffering and translation errors. [Setup and test notes](study/README.md) · [Tell us about one line you tried](https://github.com/gs7531-jpg/hongrangi-player/issues/1).
+1. Choose the original with **Alt+S** and the translation with **Alt+D**. Hide the translation with **Alt+V**.
+2. Press **Alt+P** to pause at the next line ending. Try saying the line, then press **Alt+J** to hear it again.
+3. Check the meaning with **Alt+V** and continue with **Space**. **F11** opens the study menu.
+
+These controls work without Python or model downloads. With [Python configured](study/README.md#pair), you can open matching Japanese and Korean SRT files, jump to flagged lines and save a correction with **Alt+U**. Original files are kept. [Optional local models](study/MODELS.md) can draft Korean subtitles from Japanese text or speech. They require manual setup. The preview reads ahead in local files. It can buffer, omit words or mistranslate overlapping speech. [Test scope](study/Study-4-QA.md) · [Tell us how it went](https://github.com/gs7531-jpg/hongrangi-player/issues/1).
 
 ## Open a movie
 

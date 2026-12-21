@@ -1,8 +1,10 @@
-# 틀음 Study 1 · 놓친 한 문장, 내 목소리로 다시
+# 틀음 Study 4 · 한 문장을 듣고, 가리고, 다시 말하기
 
-**Windows x64용 어학 연습 시험판**입니다. [의견 한 줄 남기기](https://github.com/gs7531-jpg/hongrangi-player/issues/1) · [정식판 1.6.0](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0)
+[휴대용 시험판과 해시](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0-study.4) · [정식판 1.6.0](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0) · [일본어 자막 사용법](Study-4.md) · [검증 결과](Study-4-QA.md) · [한 줄 피드백](https://github.com/gs7531-jpg/hongrangi-player/issues/1)
 
-### 먼저 한 문장 따라 하기
+**Windows 64비트용 시험판입니다.** 플레이어와 연습 메뉴는 ZIP에 들어 있습니다. 기존 자막의 재생과 반복에는 회원 가입, 마이크, AI 설치가 필요 없습니다. 아래 1단계만으로 시작할 수 있습니다.
+
+## 1. 자막이 있는 영상으로 시작하기
 
 기존 설치와 다른 폴더에 휴대용 ZIP을 전부 풀고 `HongrangiPlayer.exe`를 실행하세요. 기존 플레이어 1.6.0에 연습 메뉴를 추가한 버전입니다. 실행 파일은 서명되지 않았습니다. 내려받은 ZIP의 SHA-256을 릴리스의 목록과 대조하세요.
 
@@ -19,43 +21,45 @@
 
 `study\Cafe\Cafe.wav`를 열면 영어 자막이 같은 이름으로 준비돼 있습니다. 한국어는 **Alt+O**로 `Cafe.ko.srt`를 불러온 후 언어별로 선택하세요. 기존 Cafe 폴더는 덮어쓰지 않습니다.
 
-### 선택 기능 · 영어 또는 일본어 음성을 한국어 자막으로
+<a id="pair"></a>
 
-기존 자막으로 연습할 때는 아래 설치가 필요 없습니다. AI를 쓰려면 Windows x64용 CPython 3.12와 인터넷 연결이 필요합니다. 두 명령 중 하나를 한 번만 실행합니다. 모델과 패키지는 사용자 폴더에 저장됩니다. 별도 API 키나 외부 번역 서비스 없이 CPU로 처리합니다.
+## 2. 저장된 일본어와 한국어 자막을 교정하기
 
-| 목적 | 명령 | 모델 크기 / 설치 전 확보할 공간 |
-|---|---|---|
-| 재생 중 자동 자막 | `py -3.12 -I .\study\setup.py --basic` | 약 2.74 GB / 6 GiB |
-| 자동 자막과 파일 전체 저장 | `py -3.12 -I .\study\setup.py --full` | 약 4.36 GB / 8 GiB |
+영상과 같은 폴더에 `Lesson.mp4`, `Lesson.ja.srt`, `Lesson.srt`를 둡니다. 두 SRT의 대사 수와 시작·종료 시각은 1밀리초까지 같아야 합니다. 시각이 다를 때는 1단계에서 자막을 따로 선택합니다.
 
-설치할 때 PyPI, GitHub, Hugging Face에서 코드와 모델을 받습니다. 실패하면 연결과 저장 공간을 확인한 뒤 같은 명령을 실행하세요. SHA-256이 다른 모델은 사용하지 않으며 기존 파일도 교체하지 않습니다. 설치가 끝나면 프로그램을 다시 실행하세요.
+자막 도우미는 **Windows용 CPython 3.12 x64**를 씁니다. 이미 이 플레이어의 Python 설정이 있으면 보존합니다. 아래 3단계의 전체 모델을 준비할 계획이라면 3단계를 먼저 읽으세요. 기존 설정이 없고 교정 기능만 원할 때 다음처럼 준비합니다.
 
-- **F11 → 영어 또는 일본어 → 한국어**를 고르면 현재 위치 부근부터 짧게 미리 읽습니다. 켜기 직전에 재생 중이었다면 첫 구간이 준비되면 재생합니다. 일시정지 상태에서 시작했다면 Space를 누르세요. 원어와 번역이 별도 트랙으로 추가됩니다. **Alt+I**로 진행률을 확인합니다.
-- **F11 → 영어 또는 일본어 전체 저장**은 처음부터 정밀 분석합니다. 영상은 일시정지되고 준비된 구간부터 자막이 나타납니다. 완료까지 현재 파일을 열어 두세요. `Lesson.mp4` 옆에 한국어 `Lesson.srt`와 `Lesson.en.srt` 또는 `Lesson.ja.srt`를 씁니다. 같은 이름의 자막이 하나라도 있으면 저장을 시작하지 않습니다. 저장 도중 오류가 나면 두 파일을 모두 확인하세요.
-- **F11 → 자동 자막 종료**로 분석을 취소하고 임시 트랙을 내립니다. 멀리 이동하거나 오디오를 바꿨다면 해당 위치에서 다시 시작하세요. 닫으면 아직 저장되지 않은 작업은 끝납니다. 임시 자막과 진행 정보는 `%LOCALAPPDATA%\Teureum` 아래에 있습니다. 강제 종료 시 남을 수 있습니다.
-- `study\terms.tsv`에는 여행 용어를 넣었습니다. 프로그램을 닫고 UTF-8로 저장하세요. 한 줄에 언어 코드, 원어 표현, 한글 핵심어를 탭으로 구분합니다. 언어별 200개까지, 한 구간에서 긴 표현 4개까지 반영합니다. 핵심어가 빠진 번역에는 확인 표시가 붙습니다.
+1. PowerShell에서 `py -3.12 -I -c "import sys; print(sys.executable)"`으로 본인이 설치한 Python의 위치를 확인합니다. 그 폴더에 있는 `pythonw.exe`를 사용합니다.
+2. 파일 탐색기에서 `%LOCALAPPDATA%`를 열어 `Teureum` 폴더가 없으면 만듭니다. 그 안에 `study.json`이 **없을 때만** 새 UTF-8 텍스트 파일을 만듭니다. 아래 예시에서 경로는 본인의 실제 절대 경로로 바꾸고 슬래시를 씁니다. 파일 확장자가 `.json.txt`가 되지 않도록 확인하세요.
 
-### 어느 정도 믿어도 되나요?
-
-자막은 **자동 초안**입니다. 로컬 파일의 내장 음성 한 트랙을 대상으로 합니다. 인터넷 주소, 생방송, 마이크 입력, 외장 음성, 24시간 초과 파일은 지원하지 않습니다. 처리 속도가 느리면 다음 구간에서 멈출 수 있습니다. 파일 저장 모드에서는 SenseVoice와 Whisper의 인식 결과를 비교합니다. **[청취 불명]**과 **[번역 확인 필요]**가 뜨면 원음을 다시 들어 주세요. 이름, 숫자, 시제, 작은 목소리, 짧은 답변, 긴 문장과 겹치는 대화에는 표시 없이도 오류나 누락이 생길 수 있습니다. 일본어는 특히 36자를 넘는 긴 문장 등에서 번역을 보류합니다. 자동 번역과 사람이 검수한 자막은 품질 차이가 있습니다.
-
-Windows 11 시험 PC 한 대에서 38.47초 영어 합성 음성 12문장과 [일본어 Common Voice 시험 자료](https://huggingface.co/datasets/japanese-asr/ja_asr.common_voice_8_0) 첫 6개를 연결한 30.84초 음성을 사용했습니다. 영어 재생용 처리에서 첫 10초 분량 준비에 8.31초, 전체에 15.75초가 걸린 실행이 있었습니다. 영어 저장본은 12구간, 일본어 저장본은 6구간이었고 일본어 3구간은 번역 확인 표시가 남았습니다. 원어·한국어 파일의 시각을 대조했습니다. 표본이 작고 CPU 부하에 따라 달라집니다. 실제 영화 전체나 모든 음성 환경을 검증한 결과는 아닙니다.
-
-### English quick start
-
-Extract the portable ZIP to a new folder. Open a subtitled video in HongrangiPlayer.exe. **F11** opens the study menu. **Alt+P** pauses near the end of each line. Repeat with **Alt+J**, resume with **Space** and toggle the second subtitle with **Alt+V**. The interface is Korean. The optional CPU models require Python 3.12 x64. Run one of the setup commands above. Select English or Japanese audio for Korean captions. Full export pauses playback and writes Korean and source-language SRTs next to the video. These machine drafts may omit or mistranslate speech. Playback may pause for buffering. [Share one experience](https://github.com/gs7531-jpg/hongrangi-player/issues/1) without posting media, paths or private dialogue.
-
-### Build and verify
-
-With a source checkout, the official 1.6.0 portable ZIP and PowerShell 7.2+, run the first command. The second command checks timing and no-overwrite behavior. Give it two generated SRT paths to compare intervals.
-
-```powershell
-.\study\Build-Study.ps1 -BaseZip ..\HongrangiPlayer-1.6.0-Portable.zip -OutputZip ..\Teureum-Study-1-Portable.zip
-py -3.12 -I -B .\study\check.py
+```json
+{"python":"C:/Python312/pythonw.exe","full":false,"quality":null}
 ```
 
-The player remains GPL v2 or later. The ZIP includes the study scripts. Model weights and Python packages are downloaded separately and retain their own licenses. The project does not collect usage telemetry for this feature.
+3. 플레이어를 다시 열고 **F11 → 저장한 한·일 자막 바로 보기**를 선택합니다. **Alt+U**로 대사를 고쳐 저장하면 `Lesson.mp4.틀음교정` 아래에 새 번호의 폴더가 생깁니다. 다음에는 **최신 교정본 열기**를 고릅니다. 임시 자동 자막은 먼저 내보내야 합니다.
+
+## 3. 한국어 자막 초안 만들기 · 선택 사항
+
+- **일본어 원문이 있으면** 원문 번역 저장을 우선 권합니다. 원문 파일과 시각을 보존하고 옆에 한국어 SRT만 새로 만듭니다. **음성만 있으면** 재생 중 미리 읽거나 **일본어 전체 저장**으로 두 SRT를 만듭니다.
+- **별도 수동 설정이 필요합니다.** 기존 `setup.py`는 영어 및 공통 환경을 준비합니다. 이 명령만으로 일본어 모델이 설치되지는 않습니다. 화면의 기본 설치 안내와 함께 [파일 목록, 용량 및 검증 방법](MODELS.md)을 먼저 확인하세요.
+- 이 기능은 미리 읽을 수 있는 로컬 파일용입니다. 첫 준비와 탐색 후에는 대기가 생깁니다. **Alt+I**로 진행률을 확인하세요. 저장 중에는 재생이 멈춥니다. 같은 이름의 원문이나 한국어 파일을 덮어쓰지 않습니다. **F11 → 자동 자막 종료**로 분석과 임시 자막을 종료합니다.
+- [청취 불명]이나 [뜻 확인 필요]가 있는 구간은 **다음 확인 대사 듣기**로 다시 듣습니다. 표시가 없어도 틀리거나 빠질 수 있습니다. [시험 자료와 한계](Study-4-QA.md)를 확인하세요.
+- 자동 자막은 컴퓨터에서 처리합니다. 설치 시에는 인터넷이 필요합니다. 임시 자막과 작업 상태는 `%LOCALAPPDATA%\Teureum` 아래에 남을 수 있습니다. 경로, 영상, 전체 로그는 공개 이슈에 올리지 마세요.
+
+## English quick start
+
+Extract the [unsigned preview](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.0-study.4) to a separate folder. In the Korean UI, open a local video, select both subtitle tracks (**Alt+S**, **Alt+D**) and hide the translation with **Alt+V**. Pause on each line with **Alt+P**, replay with **Alt+J** and continue with **Space**. None of this needs Python.
+
+To review aligned SRTs, configure a trusted Windows Python 3.12 x64 interpreter as shown above. Use a new `%LOCALAPPDATA%\Teureum\study.json` only if no setup exists. Choose **저장한 한·일 자막 바로 보기** in **F11**, then **Alt+U** to edit a saved pair. New versions are stored separately. Japanese speech and translation require [manual model setup](MODELS.md). The legacy setup alone is insufficient. See [release checks and limits](Study-4-QA.md) and [source build steps](BUILD.md).
+
+## Source and licensing
+
+The player remains GPL v2 or later. The ZIP includes the study scripts. Model weights and Python packages must be obtained separately and retain their own licenses. The project does not collect usage telemetry for this feature.
 
 - Alibaba Group / FunAudioLLM [SenseVoiceSmall](https://huggingface.co/FunAudioLLM/SenseVoiceSmall) · [FunASR model license](https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE) · [sherpa-onnx conversion](https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17)
 - OpenAI [Whisper](https://github.com/openai/whisper) · [faster-whisper](https://github.com/SYSTRAN/faster-whisper) · [large-v3-turbo conversion](https://huggingface.co/mobiuslabsgmbh/faster-whisper-large-v3-turbo)
 - Qwen Team [Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) · [Unsloth GGUF](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) · [llama-cpp-python](https://github.com/abetlen/llama-cpp-python) · [pykakasi](https://pypi.org/project/pykakasi/)
+
+
+- [ReazonSpeech k2 v2](https://huggingface.co/reazon-research/reazonspeech-k2-v2) · [Japanese–Korean translator](https://huggingface.co/sappho192/aihub-ja-ko-translator) · [Fugashi](https://pypi.org/project/fugashi/) · [UniDic lite](https://pypi.org/project/unidic-lite/1.0.8/)
+- [NVIDIA](https://huggingface.co/nvidia/parakeet-tdt_ctc-0.6b-ja) → [DeNA dialogue adaptation](https://huggingface.co/dena-ai/parakeet-tdt_ctc-0.6b-ja-dialogue) → [ktat int8 conversion](https://huggingface.co/ktat/sherpa-onnx-nemo-parakeet-tdt_ctc-0.6b-ja-dialogue-int8) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
