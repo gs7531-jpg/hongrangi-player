@@ -1,5 +1,10 @@
 # 틀음 변경 기록 · Changelog
 
+## [1.7.1 · 작업 파일 보안 수정](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.7.1) · 2026-12-27
+
+- 자르기 작업 파일(`.teureumcut`)에 다른 컴퓨터의 주소가 적혀 있으면 열지 않습니다. 남이 만든 작업 파일을 여는 것만으로 그 컴퓨터에 접속해 Windows 로그인 정보의 해시를 보낼 수 있던 문제를 고쳤습니다. 1.7.0을 받았다면 1.7.1로 바꾸세요.
+- Project files that point to another computer are refused, which prevents a forced SMB sign-in (NTLM hash leak) in 1.7.0.
+
 ## [1.7.0 · 영상 자르기와 이어 붙이기](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.7.0) · 2026-12-27
 
 - **Ctrl+X**로 보던 영상을 바로 자르고 이어 붙입니다. 무손실 저장은 고른 프레임에서 정확히 자르고, 자른 자리의 몇 프레임만 다시 만듭니다. 크기와 코덱이 다른 파일도 하나로 잇습니다. **Ctrl+Shift+X**는 반복 구간을 창 없이 저장합니다.

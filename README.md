@@ -2,11 +2,11 @@
 
 **일본어 한 문장을 놓쳤다면, 그 대사만 다시 들어 보세요.** 틀음은 원문과 한국어 자막을 함께 보고, 번역을 가리고, 방금 들은 말을 따라 할 수 있는 Windows용 오픈 소스 동영상 플레이어입니다.
 
-[**Study 4 시험판 ZIP**](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.6.1-study.4/Teureum-Study-4-1.6.1-Portable.zip) · [릴리스와 SHA-256](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.1-study.4) · [**정식판 1.7.0**](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.7.0) · [English](GUIDE.en.md) · [기여하기](CONTRIBUTING.md)
+[**Study 4 시험판 ZIP**](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.6.1-study.4/Teureum-Study-4-1.6.1-Portable.zip) · [릴리스와 SHA-256](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.1-study.4) · [**정식판 1.7.1**](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.7.1) · [English](GUIDE.en.md) · [기여하기](CONTRIBUTING.md)
 
 **For learners of Japanese and English.** Replay a line, hide the translation and try saying it yourself. Study 4 adds local Japanese-to-Korean caption drafts and a way to revisit and correct uncertain lines. [Study guide](study/README.md) · [Build from source](study/BUILD.md) · [Test results and limitations](study/Study-4-QA.md)
 
-**1.7.0 영상 자르기**　보던 영상에서 **Ctrl+X**를 누르세요. 고른 프레임에서 무손실로 자르고, 대사를 지워 영상을 자르고, 번역과 요약까지 이 PC 안에서 끝냅니다. [기능과 시험](docs/Cut.md)
+**1.7.1 영상 자르기**　보던 영상에서 **Ctrl+X**를 누르세요. 고른 프레임에서 무손실로 자르고, 대사를 지워 영상을 자르고, 번역과 요약까지 이 PC 안에서 끝냅니다. [기능과 시험](docs/Cut.md)
 
 **1.6.1 재생바 수정**　작은 창과 전체화면에서 재생바를 잡고 좌우로 끌어 보세요. 영상 위를 끌면 창을 옮길 수 있습니다. [수정 내용과 시험](docs/Seekbar.md)
 
@@ -34,11 +34,11 @@
 
 > **시험판 안내**　모델은 ZIP에 들어 있지 않습니다. 일본어 자동 번역은 수동 설정이 필요합니다. 로컬 파일을 미리 읽으므로 처음과 탐색 직후에 기다릴 수 있습니다. 겹치는 대화와 짧은 대답은 빠지거나 틀릴 수 있습니다. **F11 → 다음 확인 대사 듣기**로 원음을 확인하세요. [사용 설명서](study/Study-4.md)
 
-## 일반 재생용 정식판 1.7.0
+## 일반 재생용 정식판 1.7.1
 
 F11 연습 메뉴가 필요 없다면 아래 정식판을 사용하세요. 기존 설치와 시험판은 서로 다른 폴더에 둘 수 있습니다.
 
-**[1.7.0 설치판 받기](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.7.0/HongrangiPlayer-1.7.0-Setup.exe)**　·　**[휴대용 ZIP 받기](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.7.0/HongrangiPlayer-1.7.0-Portable.zip)**　·　[변경 기록](CHANGELOG.md)　·　[English guide](GUIDE.en.md)
+**[1.7.1 설치판 받기](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.7.1/HongrangiPlayer-1.7.1-Setup.exe)**　·　**[휴대용 ZIP 받기](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.7.1/HongrangiPlayer-1.7.1-Portable.zip)**　·　[변경 기록](CHANGELOG.md)　·　[English guide](GUIDE.en.md)
 
 ![틀음에서 한영 자막과 두 개의 북마크를 표시한 재생 화면](docs/play.jpg)
 
@@ -46,13 +46,13 @@ F11 연습 메뉴가 필요 없다면 아래 정식판을 사용하세요. 기�
 
 ## 처음 재생하기
 
-미리보기를 쓰고 계셨다면 [정식판 ZIP](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.7.0/HongrangiPlayer-1.7.0-Portable.zip)을 새 폴더에 푸세요. 1.5.3 폴더에 파일을 합칠 필요가 없습니다.
+미리보기를 쓰고 계셨다면 [정식판 ZIP](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.7.1/HongrangiPlayer-1.7.1-Portable.zip)을 새 폴더에 푸세요. 1.5.3 폴더에 파일을 합칠 필요가 없습니다.
 
 1. Windows 64비트에서 사용하세요. **설치판**은 관리자 승인이 필요합니다. **휴대용**은 쓰기 가능한 새 폴더에 ZIP을 전부 풀고 `HongrangiPlayer.exe`를 엽니다. 업데이트 전에는 기존 설정을 백업하세요.
 2. `여행 1.mp4`와 `여행 1.ko.smi`처럼 영상과 자막을 같은 폴더에 두고 영상을 창으로 끌어 놓습니다. **Alt + S**로 자막을 고르고 **Alt + D**로 위쪽 자막을 추가합니다.
 3. 대사를 찾을 때는 **Alt + E**로 자막 탐색기를 열고 **Ctrl + F**로 검색한 뒤 **Enter**를 누르세요. 해당 자막이 보일 때 **Alt + R**을 누르면 그 문장을 반복합니다. 한 번 더 누르면 풀립니다.
 
-> 실행 파일에 코드 서명이 없어 Windows에서 경고가 나올 수 있습니다. [배포 페이지](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.7.0)의 파일명과 [SHA-256 목록](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.7.0/SHA256SUMS.txt)을 확인하세요. PowerShell에서 `Get-FileHash .\HongrangiPlayer-1.7.0-Setup.exe -Algorithm SHA256`으로 내려받은 파일을 대조할 수 있습니다.
+> 실행 파일에 코드 서명이 없어 Windows에서 경고가 나올 수 있습니다. [배포 페이지](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.7.1)의 파일명과 [SHA-256 목록](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.7.1/SHA256SUMS.txt)을 확인하세요. PowerShell에서 `Get-FileHash .\HongrangiPlayer-1.7.1-Setup.exe -Algorithm SHA256`으로 내려받은 파일을 대조할 수 있습니다.
 
 ## 자주 쓰는 기능
 
@@ -81,11 +81,11 @@ F11 연습 메뉴가 필요 없다면 아래 정식판을 사용하세요. 기�
 
 Teureum is an mpv-based Windows x64 player with a Korean interface. The [English guide](GUIDE.en.md) covers playback, subtitle search, settings and rollback.
 
-Use Windows x64, PowerShell 7.2 or newer and the 64-bit .NET Framework 4.x compiler with System.Speech. Save the unmodified [v1.5.3 portable ZIP](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.5.3/HongrangiPlayer-1.5.3-Portable.zip) and [cut-tools-1-win-x64.zip](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.7.0/cut-tools-1-win-x64.zip) (unmodified FFmpeg and Real-ESRGAN binaries) beside this checkout. Open PowerShell in the source root and use new destination directories.
+Use Windows x64, PowerShell 7.2 or newer and the 64-bit .NET Framework 4.x compiler with System.Speech. Save the unmodified [v1.5.3 portable ZIP](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.5.3/HongrangiPlayer-1.5.3-Portable.zip) and [cut-tools-1-win-x64.zip](https://github.com/gs7531-jpg/hongrangi-player/releases/download/v1.7.1/cut-tools-1-win-x64.zip) (unmodified FFmpeg and Real-ESRGAN binaries) beside this checkout. Open PowerShell in the source root and use new destination directories.
 
 ```powershell
 .\Build-Release.ps1 -BaseZip ..\HongrangiPlayer-1.5.3-Portable.zip -CutTools ..\cut-tools-1-win-x64.zip -Destination ..\TeureumBuild
-.\tests\Smoke.ps1 -PortableZip ..\TeureumBuild\HongrangiPlayer-1.7.0-Portable.zip -Destination ..\TeureumPlaybackTest
+.\tests\Smoke.ps1 -PortableZip ..\TeureumBuild\HongrangiPlayer-1.7.1-Portable.zip -Destination ..\TeureumPlaybackTest
 .\tests\Subtitles.ps1 -AppDir ..\TeureumPlaybackTest\portable -Destination ..\TeureumSubtitleTest -ProbeVoices
 .\tests\Install.ps1 -BuildDir ..\TeureumBuild -Destination ..\TeureumSetupTest
 ```
@@ -97,7 +97,7 @@ Run tests from a trusted checkout as a standard user. The smoke test creates its
 To reproduce the MP3 regression, use a trusted local FFmpeg build with `libmp3lame`. This optional check creates four seconds of seeded white noise and compares five 40 ms windows to a continuous decode. It sends the audio to files.
 
 ```powershell
-.\tests\AudioSeek.ps1 -PortableZip ..\TeureumBuild\HongrangiPlayer-1.7.0-Portable.zip -FfmpegPath (Get-Command ffmpeg.exe -CommandType Application).Source -Destination ..\TeureumAudioTest
+.\tests\AudioSeek.ps1 -PortableZip ..\TeureumBuild\HongrangiPlayer-1.7.1-Portable.zip -FfmpegPath (Get-Command ffmpeg.exe -CommandType Application).Source -Destination ..\TeureumAudioTest
 ```
 
 ## 함께 개선하기 · Contributing
