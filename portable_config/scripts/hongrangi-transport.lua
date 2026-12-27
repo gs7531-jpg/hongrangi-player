@@ -356,6 +356,14 @@ local function paint()
     rect(x-11,y-6,x+11,y+8,c,3);rect(x-5,y-9,x+5,y-4,c,1)
     dot(x,y+1,5.2,ink);dot(x,y+1,3,c)
   end
+  if W>=1000 then
+    nextX()
+    c=button('cut',x,'영상 자르기  Ctrl+X',bindAction('hongrangi_cut/open'))
+    for _,d in ipairs({-1,1}) do
+      poly(x,y,{-8*d,-9.5,-5.2*d,-10,5.2*d,4.5,3*d,6},c)
+    end
+    for _,d in ipairs({-1,1}) do dot(x+d*5.5,y+6.5,4.1,c);dot(x+d*5.5,y+6.5,2,ink) end
+  end
   if W>=1100 then
     nextX()
     c=button('bookmark',x,'장면 북마크  F6',bindAction('hongrangi_bookmarks/list'))

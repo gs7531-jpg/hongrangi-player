@@ -1,5 +1,14 @@
 # 틀음 변경 기록 · Changelog
 
+## [1.7.0 · 영상 자르기와 이어 붙이기](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.7.0) · 2026-12-27
+
+- **Ctrl+X**로 보던 영상을 바로 자르고 이어 붙입니다. 무손실 저장은 고른 프레임에서 정확히 자르고, 자른 자리의 몇 프레임만 다시 만듭니다. 크기와 코덱이 다른 파일도 하나로 잇습니다. **Ctrl+Shift+X**는 반복 구간을 창 없이 저장합니다.
+- 대사를 골라 지우면 영상도 같이 잘립니다. 말소리 받아쓰기, 화자 구분, 13개 언어 번역, 요약·챕터·명장면·퀴즈를 이 PC 안에서 처리합니다. 필요한 AI는 처음 쓸 때 골라서 내려받습니다.
+- 말 없는 곳, 군말, 장면 전환, 검은 화면을 찾아 덜어 냅니다. 코덱·크기·배속·목표 용량 변환, AI로 2배·4배 키우기, 소리만 뽑기, 자막 새기기를 지원합니다.
+- 저장한 파일은 QR로 같은 와이파이의 휴대폰에 보냅니다.
+- FFmpeg과 Real-ESRGAN이 들어가 내려받는 크기가 커졌습니다. [시험 범위](docs/Cut.md)
+- Cut and join videos from the player with frame-accurate lossless export, transcript editing, local translation, speaker labels and summaries. [Details](docs/Cut.md)
+
 ## [1.6.1 · 재생바 드래그 수정](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.1) · 2026-12-21
 
 - 작은 창에서 재생바 대신 창이 끌려가거나 전체화면에서 탐색이 끊기던 문제를 고쳤습니다. 영상 본문으로 창을 옮기는 동작은 유지합니다.

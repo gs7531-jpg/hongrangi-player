@@ -659,6 +659,7 @@ local function hub()
     {'재생 속도',string.format('%.2f×',num('speed',1)),speed,false,false,'speed'},
     {'미니 모드','P',mini,small~=nil,false,'picture_in_picture_alt'},
     {'화면 저장','Ctrl+G',capture,false,true,'photo_camera'},
+    {'영상 자르기 · 이어 붙이기','Ctrl+X',run('hongrangi_cut/open'),false,false,'content_cut'},
     {'자막 탐색기','Alt+E',explorer,false,false,'search'},
     {'자막과 반복','',{
       {'자막 목록','Alt+S',run('uosc/subtitles')},
@@ -671,7 +672,8 @@ local function hub()
       {'다음 대사','Ctrl+.',function()stepCue(1)end,false,true},
       {'구간 반복 시작','[',run('hongrangi_loop/set-a')},
       {'구간 반복 끝',']',run('hongrangi_loop/set-b')},
-      {'구간 반복 해제','＼',run('hongrangi_loop/clear'),loopactive}
+      {'구간 반복 해제','＼',run('hongrangi_loop/clear'),loopactive},
+      {'반복 구간 바로 저장','Ctrl+Shift+X',run('hongrangi_cut/quick')}
     },false,false,'subtitles'},
     {'소리','',{
       {'소리 고르기','F7',run('hongrangi_sound/menu')},

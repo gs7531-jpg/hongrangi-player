@@ -23,7 +23,7 @@ static class Product {
   public const string Display = "틀음";                // 화면에 보이는 이름
   public const string ListName = "틀음";               // Windows 등록 이름(앱 및 기능·연결 프로그램·기본 앱·바로가기 파일 이름)
   public const string Key = "HongrangiPlayer";            // RegisteredApplications 값 이름 · 제거 항목 · AppUserModelID
-  public const string Version = "1.6.1";
+  public const string Version = "1.7.0";
   public const string Publisher = "홍랑";
   public const string Description = "광고 없는 고화질 동영상 플레이어";
   public const string Launcher = "HongrangiPlayer.exe";
@@ -532,7 +532,7 @@ static class Common {
     var list = new List<Process>();
     int self = Process.GetCurrentProcess().Id;
     var products = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
-      Product.Launcher, "HongrangiEngine.exe", "HongrangiPicker.exe", Product.Name + ".exe"
+      Product.Launcher, "HongrangiEngine.exe", "HongrangiPicker.exe", "HongrangiCut.exe", Product.Name + ".exe"
     };
     foreach (var p in Process.GetProcesses()) {
       bool keep = false;

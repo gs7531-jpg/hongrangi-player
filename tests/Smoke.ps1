@@ -15,16 +15,16 @@ $media=Join-Path $dest 'fixtures'
 $null=[IO.Directory]::CreateDirectory($media)
 [IO.Compression.ZipFile]::ExtractToDirectory($zip,$app)
 if(Test-Path -LiteralPath "$app\installed.ini"){throw 'Expected a portable build.'}
-foreach($name in 'HongrangiEngine.exe','HongrangiPlayer.exe','HongrangiPicker.exe','HongrangiSubtitles.exe'){
+foreach($name in 'HongrangiEngine.exe','HongrangiPlayer.exe','HongrangiPicker.exe','HongrangiSubtitles.exe','HongrangiCut.exe'){
  $info=(Get-Item -LiteralPath "$app\$name").VersionInfo
- if($info.FileVersion -cne '1.6.1.0' -or $info.ProductVersion -cne '1.6.1.0' -or
+ if($info.FileVersion -cne '1.7.0.0' -or $info.ProductVersion -cne '1.7.0.0' -or
     $info.IsPreRelease -or $info.ProductName -cne '틀음' -or
     $info.OriginalFilename -cne $name -or $info.InternalName -cne $name){throw "Check file metadata: $name"}
 }
 if((Test-Path -LiteralPath "$app\src\HongrangiEngine.exe") -or (Test-Path -LiteralPath "$app\ResCopy.exe")){
  throw 'Temporary build tool in package.'
 }
-'PASS metadata for all four portable applications'
+'PASS metadata for all five portable applications'
 [Text.Encoding]::RegisterProvider([Text.CodePagesEncodingProvider]::Instance)
 $utf8=[Text.UTF8Encoding]::new($false)
 $korean=[Text.Encoding]::GetEncoding(949)

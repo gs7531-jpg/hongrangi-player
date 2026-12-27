@@ -1,10 +1,11 @@
 ﻿#requires -Version 7.2
 <#
 Build both Windows x64 distributions in a new directory. Only this checkout,
-the unmodified public v1.5.3 ZIP and the system .NET Framework compiler are used.
+the unmodified public v1.5.3 ZIP, cut-tools-1-win-x64.zip and the system .NET Framework compiler are used.
 The new folder contains a local staging directory and the three release assets.
 #>
 param([Parameter(Mandatory)][string]$BaseZip,
+      [Parameter(Mandatory)][string]$CutTools,
       [Parameter(Mandatory)][string]$Destination)
 $ErrorActionPreference='Stop'
 if(-not $IsWindows){throw 'Windows and .NET Framework 4.x are required.'}
@@ -14,9 +15,9 @@ $csc=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 . (Join-Path $PSScriptRoot 'src/Build-Tools.ps1')
 $work=Join-Path $dest 'staging'
 $app=Join-Path $work 'portable'
-& (Join-Path $PSScriptRoot 'Build-Portable.ps1') -BaseZip $BaseZip -Destination $app
-$portable='HongrangiPlayer-1.6.1-Portable.zip'
-$installer='HongrangiPlayer-1.6.1-Setup.exe'
+& (Join-Path $PSScriptRoot 'Build-Portable.ps1') -BaseZip $BaseZip -CutTools $CutTools -Destination $app
+$portable='HongrangiPlayer-1.7.0-Portable.zip'
+$installer='HongrangiPlayer-1.7.0-Setup.exe'
 $gui=@('/nologo','/target:winexe','/win32icon:hongrangi.ico','/win32manifest:src\admin.manifest',
        '/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
 $uninst='HongrangiUninstall.exe'
