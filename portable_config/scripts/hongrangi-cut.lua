@@ -1,5 +1,6 @@
 -- 틀음 자르기: 지금 보는 영상을 편집 창(HongrangiCut.exe)으로 넘긴다
 --  · Ctrl+X       편집 창 열기. 지금 위치, [ ] 로 고른 반복 구간, 보고 있는 외부 자막을 함께 넘긴다
+--  · 합치기, 나누기는 오른쪽 클릭 메뉴와 F9 메뉴에서 같은 창을 그 화면으로 연다
 --  · Ctrl+Shift+X 반복 구간을 창 없이 원본 화질 그대로 바로 저장한다
 local mp = require 'mp'
 local utils = require 'mp.utils'
@@ -29,10 +30,14 @@ local function subtitle()
   if p and utils.file_info(p) then return native(p) end
 end
 
-local function open()
-  local p = here(); if not p then return end
-  local args = { program, p, '--at', string.format('%.4f', mp.get_property_number('time-pos', 0)) }
-  local a, b = range()
+local function open(mode)
+  mode = type(mode) == 'number' and mode or 0
+  local p; if mp.get_property('path', '') == '' then
+    if not utils.file_info(program) then say('자르기 프로그램(HongrangiCut.exe)을 찾지 못했습니다'); return end
+  else p = here(); if not p then return end end
+  local args = { program, '--mode', tostring(mode) }
+  if p then args[#args + 1] = p; if mode == 0 then args[#args + 1] = '--at'; args[#args + 1] = string.format('%.4f', mp.get_property_number('time-pos', 0)) end end
+  local a, b = range(); if not p or mode > 0 then a = nil end
   if a and b > a then for _, v in ipairs({ '--a', string.format('%.4f', a), '--b', string.format('%.4f', b) }) do args[#args + 1] = v end end
   local s = subtitle(); if s then args[#args + 1] = '--sub'; args[#args + 1] = s end
   mp.set_property_bool('pause', true)
@@ -60,5 +65,7 @@ local function quick()
   end)
 end
 
-mp.add_key_binding(nil, 'open', open)
+mp.add_key_binding(nil, 'open', function() open(0) end)
+mp.add_key_binding(nil, 'join', function() open(1) end)
+mp.add_key_binding(nil, 'split', function() open(2) end)
 mp.add_key_binding(nil, 'quick', quick)

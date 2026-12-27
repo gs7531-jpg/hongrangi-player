@@ -48,6 +48,22 @@ static class Analyze {
     var r = new List<double[]>(); foreach (var q in score.OrderByDescending(x => x.Key)) { double a = q.Value * 0.5, b = Math.Min(dur, a + len); if (r.All(x => b <= x[0] || a >= x[1])) r.Add(new[] { a, b }); if (r.Count >= count) break; }
     return r.OrderBy(x => x[0]).ToList();
   }
+  // 한 파일이 정한 용량을 넘기 전에 끊을 자리를 찾는다. 원본을 그대로 옮길 수 있는 키프레임에서 끊어야 크기가 불어나지 않는다.
+  public static List<double> BySize(Media m, double from, double to, double limit, Cancel c, Action<double> tick) {
+    var bin = new long[(int)(m.Duration * 10) + 3]; var keys = new List<double>(); double at = 0, last = -1; long gop = 0, big = 0; bool open = false; var err = new System.Text.StringBuilder(); int n = 0;
+    int rc = Tool.Run(Tool.Probe, new[] { "-v", "error", "-show_entries", "packet=stream_index,pts_time,size,flags", "-of", "csv=p=0", m.Path }, null, c, s => {
+      var p = s.Split(','); if (p.Length < 4) return; double t; bool ok = double.TryParse(p[1], System.Globalization.NumberStyles.Float, U.C, out t); if (ok) at = t - m.Start; if (m.Video != null && U.L(p[0]) == m.Video.Index) { if (ok && p[3].StartsWith("K")) { keys.Add(at); last = at; gop = 0; } else if (ok && at < last - 0.001) open = true; gop += U.L(p[2]); big = Math.Max(big, gop); }
+      bin[Math.Max(0, Math.Min(bin.Length - 1, (int)(at * 10 + 1e-6)))] += U.L(p[2]) + 24; if (tick != null && ++n % 20000 == 0) tick(at / m.Duration); }, null, err);
+    var sum = new long[bin.Length + 1]; for (int i = 0; i < bin.Length; i++) sum[i + 1] = sum[i] + bin[i]; if (sum[bin.Length] == 0) throw new CutError(rc != 0 ? Tool.Tail(err.ToString()) : "용량을 재지 못했습니다.");
+    Func<double, int> ix = t => Math.Max(0, Math.Min(bin.Length, (int)(t * 10 + 1e-6))); keys = keys.Where(k => k > from + 0.3 && k < to - 0.05).OrderBy(k => k).ToList();
+    var r = new List<double>(); double room = limit * 0.96, start = from; int q = 0; if (open) room -= Math.Min(room / 2, big * 3);   // open-GOP는 끊은 자리의 묶음을 다시 만들므로 그만큼 비워 둔다
+    while (sum[Math.Min(bin.Length, ix(to) + 1)] - sum[ix(start)] > room) {
+      double cut = -1; while (q < keys.Count && keys[q] <= start + 0.01) q++; while (q < keys.Count && sum[ix(keys[q])] - sum[ix(start)] <= room) cut = keys[q++];
+      if (cut < 0) { int i = ix(start) + 1; while (i < bin.Length && sum[i + 1] - sum[ix(start)] <= room * 0.8) i++; cut = Math.Max(start + 0.5, i / 10.0); }   // 키프레임 사이가 용량보다 크면 그 사이에서 끊는다
+      if (cut >= to - 0.05) break; r.Add(cut); start = cut; if (r.Count > 500) throw new CutError("500개가 넘게 나뉩니다. 용량을 더 크게 적어 주세요.");
+    }
+    return r;
+  }
   public static List<Mark> Scenes(Media m, Cancel c, Action<double> tick) {
     var r = new List<Mark>(); double at = 0, bs = -1;
     Tool.Run(Tool.FF, new[] { "-hide_banner", "-nostdin", "-v", "error", "-i", m.Path, "-map", "0:" + m.Video.Index, "-vf", "scale=256:-2,blackdetect=d=0.35:pix_th=0.10,scdet=threshold=10,metadata=print:file=-", "-f", "null", "-" }, null, c, s => {

@@ -659,7 +659,9 @@ local function hub()
     {'재생 속도',string.format('%.2f×',num('speed',1)),speed,false,false,'speed'},
     {'미니 모드','P',mini,small~=nil,false,'picture_in_picture_alt'},
     {'화면 저장','Ctrl+G',capture,false,true,'photo_camera'},
-    {'영상 자르기 · 이어 붙이기','Ctrl+X',run('hongrangi_cut/open'),false,false,'content_cut'},
+    {'영상 자르기','Ctrl+X',run('hongrangi_cut/open'),false,false,'content_cut'},
+    {'영상 합치기','',run('hongrangi_cut/join'),false,false,'merge'},
+    {'영상 나누기','',run('hongrangi_cut/split'),false,true,'call_split'},
     {'자막 탐색기','Alt+E',explorer,false,false,'search'},
     {'자막과 반복','',{
       {'자막 목록','Alt+S',run('uosc/subtitles')},

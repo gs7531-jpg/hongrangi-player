@@ -352,17 +352,17 @@ local function paint()
   end
   if W>=950 then
     nextX()
-    c=button('camera',x,'화면 저장  Ctrl+E',bindAction('hongrangi_tools/snap'))
-    rect(x-11,y-6,x+11,y+8,c,3);rect(x-5,y-9,x+5,y-4,c,1)
-    dot(x,y+1,5.2,ink);dot(x,y+1,3,c)
-  end
-  if W>=1000 then
-    nextX()
-    c=button('cut',x,'영상 자르기  Ctrl+X',bindAction('hongrangi_cut/open'))
+    c=button('cut',x,'영상 자르기 · 합치기 · 나누기  Ctrl+X',bindAction('hongrangi_cut/open'))
     for _,d in ipairs({-1,1}) do
       poly(x,y,{-8*d,-9.5,-5.2*d,-10,5.2*d,4.5,3*d,6},c)
     end
     for _,d in ipairs({-1,1}) do dot(x+d*5.5,y+6.5,4.1,c);dot(x+d*5.5,y+6.5,2,ink) end
+  end
+  if W>=1000 then
+    nextX()
+    c=button('camera',x,'화면 저장  Ctrl+E',bindAction('hongrangi_tools/snap'))
+    rect(x-11,y-6,x+11,y+8,c,3);rect(x-5,y-9,x+5,y-4,c,1)
+    dot(x,y+1,5.2,ink);dot(x,y+1,3,c)
   end
   if W>=1100 then
     nextX()

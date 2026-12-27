@@ -1,5 +1,13 @@
 # 틀음 변경 기록 · Changelog
 
+## [1.8.0 · 자르기, 합치기, 나누기](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.8.0) · 2026-12-28
+
+- 자르기 창에 **자르기, 합치기, 나누기** 화면을 따로 두었습니다. 영상 없이 열면 셋 가운데 고르는 첫 화면이 나옵니다. **F9** 메뉴와 오른쪽 클릭 메뉴에도 셋이 따로 있습니다.
+- 합치기: 여러 파일을 한꺼번에 고르고, 줄을 끌거나 이름순·날짜순으로 순서를 정합니다. 영상을 원본 그대로 합칠지 다시 만들지 저장하기 전에 보여 줍니다.
+- 나누기: 개수, 분, 초, 용량, 챕터, 장면 전환으로 나눕니다. 여러 파일을 넣으면 파일마다 제 이름으로 저장합니다.
+- 화면 사진(C), 크게 보기(F11), 시간표 저장, 원본 파일의 날짜 유지를 더했습니다.
+- Separate Cut, Join and Split screens. Split by count, time, file size, chapters or scene changes; reorder joins by dragging, name or date.
+
 ## [1.7.1 · 작업 파일 보안 수정](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.7.1) · 2026-12-27
 
 - 자르기 작업 파일(`.teureumcut`)에 다른 컴퓨터의 주소가 적혀 있으면 열지 않습니다. 남이 만든 작업 파일을 여는 것만으로 그 컴퓨터에 접속해 Windows 로그인 정보의 해시를 보낼 수 있던 문제를 고쳤습니다. 1.7.0을 받았다면 1.7.1로 바꾸세요.

@@ -219,7 +219,9 @@ class Renderer {
     return "zscale=" + (Hdr(v) ? "npl=1000" : "npl=203:tin=bt709:pin=bt709" + (known ? "" : ":min=bt709")) + ":t=" + trc + ":p=bt2020:m=bt2020nc:r=tv,format=yuv420p10le";
   }
   static bool Hdr(Track v) { return v.Trc == "smpte2084" || v.Trc == "arib-std-b67"; }
-  static bool Same(Media x, Media y) {
+  public static bool Copies(Media m) { var v = m.Video; return SmartCodecs.Contains(v.Codec) && !Interlaced(v) && v.PixFmt.Length > 0; }   // 원본 그대로 옮길 수 있는 영상
+  public static Media MainOf(List<Seg> segs, List<Media> all) { return segs.GroupBy(s => { var v = all[s.Src].Video; return v.Codec + v.W + "x" + v.H + v.PixFmt + v.Sar + v.Rotation + v.Trc; }).OrderByDescending(g => g.Sum(s => s.Len)).Select(g => all[g.First().Src]).First(); }
+  public static bool Same(Media x, Media y) {
     var a = x.Video; var b = y.Video;
     return a.Codec == b.Codec && a.W == b.W && a.H == b.H && a.PixFmt == b.PixFmt && a.Sar == b.Sar && a.Rotation == b.Rotation && a.Trc == b.Trc && !Interlaced(a);
   }
@@ -422,10 +424,10 @@ class Renderer {
     var ext = Path.GetExtension(output).ToLowerInvariant(); bool video = O.Mode != "audio" && segs.Any(s => Sources[s.Src].Video != null); int n = segs.Count;
     if (video && segs.Any(s => Sources[s.Src].Video == null)) throw new CutError("영상과 소리 파일은 함께 이을 수 없습니다. 소리만 저장을 고르세요.");
     // 기준 영상 = 결과에서 가장 긴 규격
-    if (video) main = segs.GroupBy(s => { var v = Sources[s.Src].Video; return v.Codec + v.W + "x" + v.H + v.PixFmt + v.Sar + v.Rotation + v.Trc; }).OrderByDescending(g => g.Sum(s => s.Len)).Select(g => Sources[g.First().Src]).First();
+    if (video) main = MainOf(segs, Sources);
     else main = Sources[segs[0].Src];
     smart = video && O.Mode == "smart";
-    if (smart && (!SmartCodecs.Contains(main.Video.Codec) || Interlaced(main.Video) || main.Video.PixFmt.Length == 0)) { smart = false; O.Codec = "h264"; O.Quality = Math.Min(O.Quality, 17); Note(Interlaced(main.Video) ? "비월 주사 영상이라 고화질로 다시 만들었습니다" : main.Video.Codec.ToUpperInvariant() + " 영상이라 고화질 H.264로 다시 만들었습니다"); }
+    if (smart && !Copies(main)) { smart = false; O.Codec = "h264"; O.Quality = Math.Min(O.Quality, 17); Note(Interlaced(main.Video) ? "비월 주사 영상이라 고화질로 다시 만들었습니다" : main.Video.Codec.ToUpperInvariant() + " 영상이라 고화질 H.264로 다시 만들었습니다"); }
     if (smart && main.Video.Dovi) Note("Dolby Vision 정보는 자른 자리에서 기본 HDR로 보입니다");
     Progress(0.01, "구간 확인");
     var cut = new double[n][]; if (video) Each(n, 4, i => { var m = Sources[segs[i].Src]; double a = Snap(m, segs[i].A, false), b = Snap(m, segs[i].B, true); if (b - a < m.Frame * 0.5) b = a + m.Frame; cut[i] = new[] { a, b }; });
