@@ -199,11 +199,12 @@ class CutWindow : Window {
   Point grab; Seg grabbed;
   public void Drop_(Seg s, int to) { int i = Segs.IndexOf(s); if (i < 0) return; if (to > i) to--; if (to == i) return; Snapshot(); Segs.RemoveAt(i); Segs.Insert(Math.Max(0, Math.Min(Segs.Count, to)), s); tl.Active = s; Refresh(); }
   static T Up<T>(object o) where T : DependencyObject { var d = o as DependencyObject; while (d != null && !(d is T)) d = d is Visual ? VisualTreeHelper.GetParent(d) : null; return d as T; }
+  Seg moving;   // 끄는 구간은 창 안에만 둔다. 다른 프로그램이 준 자료는 객체로 되살리지 않는다
   void Drags(ListBox l) {
     l.PreviewMouseLeftButtonDown += (s, e) => { var i = Up<ListBoxItem>(e.OriginalSource); grabbed = i == null ? null : i.Tag as Seg; grab = e.GetPosition(l); };
-    l.PreviewMouseMove += (s, e) => { if (grabbed == null || e.LeftButton != MouseButtonState.Pressed) return; var p = e.GetPosition(l); if (Math.Abs(p.Y - grab.Y) < 6) return; var g = grabbed; grabbed = null; DragDrop.DoDragDrop(l, new DataObject("teureum-seg", g), DragDropEffects.Move); };
-    l.DragOver += (s, e) => { if (e.Data.GetDataPresent("teureum-seg")) { e.Effects = DragDropEffects.Move; e.Handled = true; } };
-    l.Drop += (s, e) => { if (!e.Data.GetDataPresent("teureum-seg")) return; e.Handled = true; var i = Up<ListBoxItem>(e.OriginalSource); int to = Segs.Count; if (i != null) { to = l.Items.IndexOf(i); if (e.GetPosition(i).Y > i.ActualHeight / 2) to++; } Drop_((Seg)e.Data.GetData("teureum-seg"), to); };
+    l.PreviewMouseMove += (s, e) => { if (grabbed == null || e.LeftButton != MouseButtonState.Pressed) return; var p = e.GetPosition(l); if (Math.Abs(p.Y - grab.Y) < 6) return; var g = grabbed; grabbed = null; moving = g; try { DragDrop.DoDragDrop(l, new DataObject("teureum-seg", "1"), DragDropEffects.Move); } finally { moving = null; } };
+    l.DragOver += (s, e) => { if (moving != null) { e.Effects = DragDropEffects.Move; e.Handled = true; } };
+    l.Drop += (s, e) => { if (moving == null) return; e.Handled = true; var i = Up<ListBoxItem>(e.OriginalSource); int to = Segs.Count; if (i != null) { to = l.Items.IndexOf(i); if (e.GetPosition(i).Y > i.ActualHeight / 2) to++; } Drop_(moving, to); };
   }
 
   // ------------------------------------------------------------ 대사
