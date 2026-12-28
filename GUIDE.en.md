@@ -1,4 +1,4 @@
-# Teureum · 틀음 1.8.0 for Windows x64
+# Teureum · 틀음 1.8.1 for Windows x64
 
 Teureum is the name displayed by Hongrangi Player. The interface is in Korean. You can play local files without signing in. The player uses mpv with Korean subtitle conversion and playback controls.
 
@@ -6,7 +6,7 @@ In 1.6.1, drag the seek bar to move through a video. In windowed mode, drag the 
 
 ## Try one line with Study 4
 
-Download the [portable preview](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.1-study.4) for Windows x64. Verify the SHA-256 and extract it to a separate writable folder. Run `HongrangiPlayer.exe` and open a local video with subtitles. The regular 1.8.0 release below stays available for general playback.
+Download the [portable preview](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.6.1-study.4) for Windows x64. Verify the SHA-256 and extract it to a separate writable folder. Run `HongrangiPlayer.exe` and open a local video with subtitles. The regular 1.8.1 release below stays available for general playback.
 
 1. Choose the original with **Alt+S** and the translation with **Alt+D**. Hide the translation with **Alt+V**.
 2. Press **Alt+P** to pause at the next line ending. Try saying the line, then press **Alt+J** to hear it again.
@@ -16,7 +16,7 @@ These controls work without Python or model downloads. With [Python configured](
 
 ## Open a movie
 
-1. Get [version 1.8.0](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.8.0). For a portable setup, extract **HongrangiPlayer-1.8.0-Portable.zip** into a new writable folder. Keep its files together and start **HongrangiPlayer.exe**. The installer **HongrangiPlayer-1.8.0-Setup.exe** requires Windows administrator approval. You choose file associations in Windows.
+1. Get [version 1.8.1](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.8.1). For a portable setup, extract **HongrangiPlayer-1.8.1-Portable.zip** into a new writable folder. Keep its files together and start **HongrangiPlayer.exe**. The installer **HongrangiPlayer-1.8.1-Setup.exe** requires Windows administrator approval. You choose file associations in Windows.
 2. The executables are unsigned. Check the download with `Get-FileHash -Algorithm SHA256` and compare it with `SHA256SUMS.txt` on the release page.
 3. Drag a movie onto the player or use **파일 열기** (Open file). **폴더 열기** opens a folder. **주소 열기** reads a direct media address from the clipboard. Only open trusted addresses and playlists.
 4. Move the pointer down to reveal playback controls. Click the elapsed time to jump. Right-click to open the main menu. **F1** opens six pages of shortcuts. Click the page buttons, use the wheel, or press 1 to 6. **F4** edits bindings, and **F9** opens the playback tools.
@@ -74,7 +74,7 @@ Press **Ctrl + X** while watching a local file. Drag on the timeline or press I 
 - **저장** (Save) converts H.264, HEVC and AV1, changes speed, size or rotation, meets a target file size, upscales 2× or 4×, or exports audio.
 - The phone button beside a saved file shows a QR code for a phone on the same Wi-Fi. The link closes with the panel.
 
-The AI functions download their parts once, only after you choose them (1.6 to 5.8 GB), then run offline on this PC. Check AI text against the original audio. [Tests](https://github.com/gs7531-jpg/hongrangi-player/blob/v1.8.0/docs/Cut.md)
+The AI functions download their parts once, only after you choose them (1.6 to 5.8 GB), then run offline on this PC. Check AI text against the original audio. [Tests](https://github.com/gs7531-jpg/hongrangi-player/blob/v1.8.1/docs/Cut.md)
 
 ## Your files
 
@@ -92,4 +92,4 @@ The AI functions download their parts once, only after you choose them (1.6 to 5
 - Back up your personal settings before upgrading. Keep each portable version in a separate directory. Close the new version to return to the old folder. A failed file swap during setup attempts to restore the previous files. If setup reports incomplete recovery, keep its recovery directory.
 - [Report an issue](https://github.com/gs7531-jpg/hongrangi-player/issues/new/choose) with the version, Windows build, file type and shortest steps. Omit private files, absolute paths, account details, stream addresses and full logs.
 
-[Korean manual](사용설명서.txt) · [Playback checks](https://github.com/gs7531-jpg/hongrangi-player/blob/v1.8.0/docs/QA.md) · [Component notices](라이선스/NOTICE.txt)
+[Korean manual](사용설명서.txt) · [Playback checks](https://github.com/gs7531-jpg/hongrangi-player/blob/v1.8.1/docs/QA.md) · [Component notices](라이선스/NOTICE.txt)

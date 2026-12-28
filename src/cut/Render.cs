@@ -127,9 +127,20 @@ class Renderer {
     foreach (var e in new[] { "nvenc", "qsv", "amf" }) if ((O.Engine == "auto" || O.Engine == e) && Works(O.Codec + "_" + e)) return O.Codec + "_" + e;
     if (O.Engine != "auto") Note("고른 그래픽카드 인코더를 쓸 수 없어 CPU로 만들었습니다"); return soft;
   }
+  static bool Known(string x) { return x.Length > 0 && x != "unknown" && x != "reserved"; }
+  static string Matrix(Track v) { return !Yuv(v) ? "bt709" : Known(v.Space) ? v.Space : v.W >= 1280 || v.H > 576 ? "bt709" : "smpte170m"; }   // 표시가 없으면 재생기처럼 크기로 정한다
+  static bool Yuv(Track v) { return v.Space != "gbr" && !new[] { "gbr", "rgb", "bgr", "0rgb", "0bgr", "argb", "abgr", "pal8", "bayer" }.Any(x => v.PixFmt.StartsWith(x)); }
+  string ColorTag() {   // 결과의 색 표시. 머리말과 프레임이 같은 값을 쓴다
+    var v = main.Video; bool up = O.Upscale.Length > 0;
+    if (Hdr(v) && OutTrc.Length == 0) return "setparams=range=tv:colorspace=bt709:color_primaries=bt709:color_trc=bt709";
+    if (up) return "setparams=range=tv:colorspace=bt709:color_primaries=" + (Known(v.Prim) ? v.Prim : "bt709") + ":color_trc=" + (Known(v.Trc) ? v.Trc : "bt709");
+    if (!Yuv(v)) return ""; return "setparams=colorspace=" + Matrix(v) + (v.Range == "tv" || v.Range == "pc" ? ":range=" + v.Range : "") + (Known(v.Prim) ? ":color_primaries=" + v.Prim : "") + (Known(v.Trc) ? ":color_trc=" + v.Trc : "");
+  }
   void Color(List<string> a, Track v) {
     Action<string, string> put = (k, x) => { if (x.Length > 0 && x != "unknown" && x != "reserved") { a.Add(k); a.Add(x); } };
-    put("-color_range", v.Range); put("-colorspace", v.Space); put("-color_trc", v.Trc); put("-color_primaries", v.Prim);
+    if (!Yuv(v)) { put("-color_range", "tv"); put("-colorspace", "bt709"); return; }   // RGB 원본은 YUV 로 바꿔 담는다
+    put("-color_range", v.Range == "pc" ? "pc" : "tv"); put("-colorspace", Matrix(v));   // 늘 정해 두어야 규격이 다른 파일도 여기에 맞춰진다
+    put("-color_trc", v.Trc); put("-color_primaries", v.Prim);
   }
   List<string> MatchArgs(Track v) {   // 원본과 같은 규격 (자른 자리용, 화질 우선)
     var a = new List<string>(); string pf = v.PixFmt == "yuvj420p" ? "yuv420p" : v.PixFmt;
@@ -187,7 +198,7 @@ class Renderer {
     if (ss > 0) { g.Add("-ss"); g.Add(U.N(ss)); }
     bool fit = match && m != main && !Same(m, main); if (match && !fit) g.Add("-noautorotate");
     g.AddRange(new[] { "-copyts", "-t", U.N(b - a + Math.Min(pre, a - m.Start + 1) + 2), "-i", m.Path, "-map", "0:" + v.Index, "-an", "-sn" });
-    double e = m.Frame * 0.3; var vf = new List<string> { "trim=start=" + U.N(a - e) + ":end=" + U.N(b - e), "setpts=PTS-" + U.N(a) + "/TB" };
+    double e = m.Frame * 0.3; var vf = new List<string> { "trim=start=" + U.N(a - e) + ":end=" + U.N(b - e), "setpts=PTS-" + U.N(a) + "/TB" }; if (Yuv(v) && !Known(v.Space)) vf.Add("setparams=colorspace=" + Matrix(v));   // 표시가 없는 프레임은 다른 규격으로 잘못 바뀐다
     if (match) {
       var mv = main.Video;
       if (fit) {   // 바로 세운 화면을 기준 영상에 맞춘 뒤, 기준 영상이 저장된 방향으로 다시 눕힌다
@@ -219,7 +230,7 @@ class Renderer {
     return "zscale=" + (Hdr(v) ? "npl=1000" : "npl=203:tin=bt709:pin=bt709" + (known ? "" : ":min=bt709")) + ":t=" + trc + ":p=bt2020:m=bt2020nc:r=tv,format=yuv420p10le";
   }
   static bool Hdr(Track v) { return v.Trc == "smpte2084" || v.Trc == "arib-std-b67"; }
-  public static bool Copies(Media m) { var v = m.Video; return SmartCodecs.Contains(v.Codec) && !Interlaced(v) && v.PixFmt.Length > 0; }   // 원본 그대로 옮길 수 있는 영상
+  public static bool Copies(Media m) { var v = m.Video; return SmartCodecs.Contains(v.Codec) && !Interlaced(v) && v.PixFmt.Length > 0 && Yuv(v); }   // 원본 그대로 옮길 수 있는 영상
   public static Media MainOf(List<Seg> segs, List<Media> all) { return segs.GroupBy(s => { var v = all[s.Src].Video; return v.Codec + v.W + "x" + v.H + v.PixFmt + v.Sar + v.Rotation + v.Trc; }).OrderByDescending(g => g.Sum(s => s.Len)).Select(g => all[g.First().Src]).First(); }
   public static bool Same(Media x, Media y) {
     var a = x.Video; var b = y.Video;
@@ -257,7 +268,7 @@ class Renderer {
   Piece Upscaled(Media m, double a, double b, double outAt, List<Cue> burn) {
     var n = Name("u"); string di = F(n + "i"), dO = F(n + "o"); Directory.CreateDirectory(di); Directory.CreateDirectory(dO);
     double back = Loose(m) ? 15 : 0.5, ss = a - m.Start - back, e = m.Frame * 0.3; var g = new List<string>(); if (ss > 0) { g.Add("-ss"); g.Add(U.N(ss)); }
-    var vf = "trim=start=" + U.N(a - e) + ":end=" + U.N(b - e) + ",setpts=PTS-" + U.N(a) + "/TB"; var pre = PreFilters(); if (pre.Length > 0) vf += "," + pre;
+    var vf = "trim=start=" + U.N(a - e) + ":end=" + U.N(b - e) + ",setpts=PTS-" + U.N(a) + "/TB"; if (Yuv(m.Video) && !Hdr(m.Video) && !Known(m.Video.Space)) vf += ",setparams=colorspace=" + Matrix(m.Video); var pre = PreFilters(); if (pre.Length > 0) vf += "," + pre;
     if (Interlaced(m.Video)) vf += ",bwdif=mode=send_frame"; if (Hdr(m.Video)) vf += "," + Tone(m.Video, ""); vf += ",fps=" + U.N(OutFps) + "," + Fit(Even((double)outW / O.UpscaleX), Even((double)outH / O.UpscaleX));
     g.AddRange(new[] { "-copyts", "-t", U.N(b - a + back + 2), "-i", m.Path, "-map", "0:" + m.Video.Index, "-vf", vf, "-fps_mode", "passthrough", "-compression_level", "1", Path.Combine(n + "i", "%06d.png") });
     Tool.FFmpeg(g, tmp, Cancel, null);
@@ -266,7 +277,7 @@ class Renderer {
     int made = Directory.GetFiles(dO).Length; if (rc != 0 || made == 0 || made != Directory.GetFiles(di).Length) throw new CutError("화질 키우기를 끝내지 못했습니다. " + Tool.Tail(err.ToString()));
     var h = new List<string> { "-framerate", U.N(OutFps), "-i", Path.Combine(n + "o", "%06d.png") }; var f2 = Fit(outW, outH) + ",scale=out_color_matrix=bt709:out_range=tv" + (O.Speed != 1 ? ",setpts=PTS/" + U.N(O.Speed) + ",fps=" + U.N(OutFps) : "");
     if (burn != null && burn.Count > 0) { SubFile.Write(F(n + ".srt"), burn); f2 += ",subtitles=" + n + ".srt:force_style='FontName=Malgun Gothic,Bold=1,FontSize=19,Outline=1.4,Shadow=0,MarginV=22'"; }
-    h.AddRange(new[] { "-vf", f2, "-fps_mode", "passthrough", "-enc_time_base", "1:90000" }); h.AddRange(EncodeArgs()); if (O.Codec == "av1") h.AddRange(new[] { "-bsf:v", "av1_metadata=td=remove" }); h.AddRange(new[] { "-f", "tee", Tee(n) });
+    f2 += "," + ColorTag(); h.AddRange(new[] { "-map", "0:v:0", "-vf", f2, "-fps_mode", "passthrough", "-enc_time_base", "1:90000" }); h.AddRange(EncodeArgs()); if (O.Codec == "av1") h.AddRange(new[] { "-bsf:v", "av1_metadata=td=remove" }); h.AddRange(new[] { "-f", "tee", Tee(n) });
     Tool.FFmpeg(h, tmp, Cancel, null);
     foreach (var d in new[] { di, dO }) { foreach (var q in Directory.GetFiles(d)) File.Delete(q); Directory.Delete(d); }
     var p = new Piece { Raw = F(n + ".raw"), Shift = outAt }; p.S = ReadCrc(F(n + ".crc"), out p.Tb); p.Hi = p.S.Count; return p;
@@ -279,7 +290,7 @@ class Renderer {
     var t = F("tmpl.mp4"); var a = new List<string>();
     if (smart) { a.AddRange(new[] { "-i", main.Path, "-map", "0:" + main.Video.Index, "-c", "copy", "-frames:v", "1", "-an", "-strict", "-2", t }); Tool.FFmpeg(a, tmp, Cancel, null); }
     else {
-      a.AddRange(new[] { "-f", "lavfi", "-i", "color=s=" + outW + "x" + outH + ":r=" + U.N(OutFps) + ":d=0.4", "-enc_time_base", "1:90000" }); a.AddRange(EncodeArgs());
+      a.AddRange(new[] { "-f", "lavfi", "-i", "color=s=" + outW + "x" + outH + ":r=" + U.N(OutFps) + ":d=0.4", "-enc_time_base", "1:90000" }); var ct = ColorTag(); if (ct.Length > 0) { a.Add("-vf"); a.Add("format=" + (Deep ? "yuv420p10le" : "yuv420p") + "," + ct); } a.AddRange(EncodeArgs());
       if (O.Codec == "hevc") { a.Add("-tag:v"); a.Add("hvc1"); } a.Add(t); Tool.FFmpeg(a, tmp, Cancel, null);
     }
     entry = Mp4Writer.StsdOf(t); File.Delete(t);
@@ -427,7 +438,7 @@ class Renderer {
     if (video) main = MainOf(segs, Sources);
     else main = Sources[segs[0].Src];
     smart = video && O.Mode == "smart";
-    if (smart && !Copies(main)) { smart = false; O.Codec = "h264"; O.Quality = Math.Min(O.Quality, 17); Note(Interlaced(main.Video) ? "비월 주사 영상이라 고화질로 다시 만들었습니다" : main.Video.Codec.ToUpperInvariant() + " 영상이라 고화질 H.264로 다시 만들었습니다"); }
+    if (smart && !Copies(main)) { smart = false; O.Codec = "h264"; O.Quality = Math.Min(O.Quality, 17); Note(!Yuv(main.Video) ? "RGB 영상이라 고화질 H.264로 다시 만들었습니다" : Interlaced(main.Video) ? "비월 주사 영상이라 고화질로 다시 만들었습니다" : main.Video.Codec.ToUpperInvariant() + " 영상이라 고화질 H.264로 다시 만들었습니다"); }
     if (smart && main.Video.Dovi) Note("Dolby Vision 정보는 자른 자리에서 기본 HDR로 보입니다");
     Progress(0.01, "구간 확인");
     var cut = new double[n][]; if (video) Each(n, 4, i => { var m = Sources[segs[i].Src]; double a = Snap(m, segs[i].A, false), b = Snap(m, segs[i].B, true); if (b - a < m.Frame * 0.5) b = a + m.Frame; cut[i] = new[] { a, b }; });

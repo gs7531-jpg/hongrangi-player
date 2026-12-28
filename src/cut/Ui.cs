@@ -20,8 +20,8 @@ using System.Windows.Threading;
 [assembly: AssemblyTitle("틀음 자르기")]
 [assembly: AssemblyProduct("틀음")]
 [assembly: AssemblyCompany("홍이랑")]
-[assembly: AssemblyVersion("1.8.0.0")]
-[assembly: AssemblyFileVersion("1.8.0.0")]
+[assembly: AssemblyVersion("1.8.1.0")]
+[assembly: AssemblyFileVersion("1.8.1.0")]
 
 class Source { public Media M; public Wave W; public List<Cue> Cues; public string SubName = ""; public List<string> SubChoices = new List<string>(); public List<Mark> Marks = new List<Mark>(); public Digest Dig; public List<Cue> Orig; public readonly Dictionary<string, List<Cue>> Made = new Dictionary<string, List<Cue>>(); }
 class Job { public double Limit; public bool Date; public string Name, Out, State = "차례를 기다리는 중"; public double P; public List<Seg> Segs; public Options O; public Renderer R; public Result Res; public string Error; public List<Source> Src; public ProgressBar Bar; public TextBlock Text; public Button Act, Open, Send; }

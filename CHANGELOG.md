@@ -1,5 +1,12 @@
 # 틀음 변경 기록 · Changelog
 
+## [1.8.1 · 화질 키우기와 색 수정](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.8.1) · 2026-12-28
+
+- **AI로 2배·4배 키우기**가 저장 단계에서 실패하던 문제를 고쳤습니다. 1.7.0부터 1.8.0까지 해당합니다.
+- 색 규격이 적혀 있지 않은 영상의 크기를 바꾸면 색이 조금 달라지던 문제를 고쳤습니다. H.265 파일의 머리말에도 색 규격을 바르게 적습니다.
+- H.265로 합칠 때 크기나 색 규격이 다른 둘째 파일의 색이 달라지던 문제와, RGB로 저장된 영상을 저장하지 못하던 문제를 고쳤습니다.
+- Fixed AI upscaling, which failed on save in 1.7.0 to 1.8.0, a color shift when resizing videos without color tags or joining mixed files as H.265, and saving RGB videos.
+
 ## [1.8.0 · 자르기, 합치기, 나누기](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.8.0) · 2026-12-28
 
 - 자르기 창에 **자르기, 합치기, 나누기** 화면을 따로 두었습니다. 영상 없이 열면 셋 가운데 고르는 첫 화면이 나옵니다. **F9** 메뉴와 오른쪽 클릭 메뉴에도 셋이 따로 있습니다.

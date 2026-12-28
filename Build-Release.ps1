@@ -16,8 +16,8 @@ $csc=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $work=Join-Path $dest 'staging'
 $app=Join-Path $work 'portable'
 & (Join-Path $PSScriptRoot 'Build-Portable.ps1') -BaseZip $BaseZip -CutTools $CutTools -Destination $app
-$portable='HongrangiPlayer-1.8.0-Portable.zip'
-$installer='HongrangiPlayer-1.8.0-Setup.exe'
+$portable='HongrangiPlayer-1.8.1-Portable.zip'
+$installer='HongrangiPlayer-1.8.1-Setup.exe'
 $gui=@('/nologo','/target:winexe','/win32icon:hongrangi.ico','/win32manifest:src\admin.manifest',
        '/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
 $uninst='HongrangiUninstall.exe'
