@@ -17,7 +17,7 @@ static class U {
   public static string N(double v) { return v.ToString("0.######", C); }
   public static double D(object o) {
     if (o == null) return 0; double v;
-    return double.TryParse(Convert.ToString(o, C), NumberStyles.Float, C, out v) ? v : 0;
+    return double.TryParse(Convert.ToString(o, C), NumberStyles.Float, C, out v) && !double.IsNaN(v) && !double.IsInfinity(v) ? v : 0;
   }
   public static long L(object o) { return (long)Math.Round(D(o)); }
   public static string S(object o) { return o == null ? "" : Convert.ToString(o, C); }
@@ -84,7 +84,17 @@ static class Tool {
       StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8, WorkingDirectory = cwd ?? Root };
   }
   // 표준 출력은 줄 단위 또는 바이트로 받는다. 오류 출력은 마지막 60줄만 간직한다.
+  // 명령줄은 32,767자까지라서 긴 필터는 파일에 적어 넘긴다
   public static int Run(string exe, IEnumerable<string> args, string cwd, Cancel cancel, Action<string> line, Action<byte[], int> bytes, StringBuilder err) {
+    var l = args.ToList(); var temp = new List<string>();
+    try {
+      if (exe == FF) for (int i = 0; i + 1 < l.Count; i++) if ((l[i] == "-vf" || l[i] == "-filter_complex") && l[i + 1].Length > 4000) {
+        var f = Path.Combine(Path.GetTempPath(), "teureum-filter-" + Guid.NewGuid().ToString("N") + ".txt"); temp.Add(f); File.WriteAllText(f, l[i + 1], new UTF8Encoding(false)); l[i] = l[i] == "-vf" ? "-/filter:v" : "-/filter_complex"; l[i + 1] = f;
+      }
+      return Go(exe, l, cwd, cancel, line, bytes, err);
+    } finally { foreach (var f in temp) try { File.Delete(f); } catch { } }
+  }
+  static int Go(string exe, IEnumerable<string> args, string cwd, Cancel cancel, Action<string> line, Action<byte[], int> bytes, StringBuilder err) {
     if (cancel != null) cancel.Check();
     if (!File.Exists(exe)) throw new CutError("필요한 파일이 없습니다: " + exe);
     using (var p = new Process { StartInfo = Info(exe, args, cwd) }) {

@@ -1,4 +1,4 @@
-// 미리보기: 틀음 엔진(mpv)을 창 안에 심고 파이프로 다룬다
+﻿// 미리보기: 틀음 엔진(mpv)을 창 안에 심고 파이프로 다룬다
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -23,11 +23,12 @@ class Player : IDisposable {
   public event Action<string, object> Changed; public event Action<string> Event;
   readonly Dictionary<int, Action<object>> waits = new Dictionary<int, Action<object>>(); int id = 100;
   public static string Engine { get { var a = Path.Combine(Tool.Root, "HongrangiEngine.exe"); return File.Exists(a) ? a : Environment.GetEnvironmentVariable("TEUREUM_ENGINE") ?? a; } }
+  public string Dir;
   public void Start(IntPtr wid, bool mute) {
     var name = "teureum-cut-" + Process.GetCurrentProcess().Id + "-" + Guid.NewGuid().ToString("N").Substring(0, 6);
     var args = new List<string> { "--no-config", "--wid=" + wid.ToInt64(), "--input-ipc-server=\\\\.\\pipe\\" + name, "--idle=yes", "--force-window=yes", "--keep-open=always", "--pause", "--osc=no", "--osd-level=0", "--input-default-bindings=no", "--input-vo-keyboard=no", "--input-cursor=no", "--hr-seek=yes", "--hr-seek-framedrop=no", "--hwdec=auto-safe", "--vo=gpu-next", "--ytdl=no", "--sub-auto=no", "--sid=no", "--audio-client-name=틀음 자르기", "--background-color=#090C12", "--load-scripts=no", "--terminal=no", "--audio-display=no" };
     if (mute) args.Add("--ao=null");
-    var si = Tool.Info(Engine, args, null); si.RedirectStandardError = si.RedirectStandardInput = si.RedirectStandardOutput = false; si.StandardErrorEncoding = si.StandardOutputEncoding = null; p = Process.Start(si);
+    var si = Tool.Info(Engine, args, Dir); si.RedirectStandardError = si.RedirectStandardInput = si.RedirectStandardOutput = false; si.StandardErrorEncoding = si.StandardOutputEncoding = null; p = Process.Start(si);
     pipe = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous);
     for (int i = 0; ; i++) try { pipe.Connect(200); break; } catch (Exception) { if (i > 50 || p.HasExited) throw new CutError("미리보기 엔진을 켜지 못했습니다."); Thread.Sleep(100); }
     new Thread(ReadLoop) { IsBackground = true }.Start(); int k = 1; foreach (var n in new[] { "time-pos", "pause", "eof-reached" }) Send(new object[] { "observe_property", k++, n });

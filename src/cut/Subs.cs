@@ -75,7 +75,8 @@ static class SubFile {
     foreach (var c in cues) {
       double s = Math.Max(c.A, a), e = Math.Min(c.B, b);
       if (e - s < 0.08) continue;
-      yield return new Cue { A = offset + (s - a) / speed, B = offset + (e - a) / speed, Text = c.Text };
+      var q = new Cue { A = offset + (s - a) / speed, B = offset + (e - a) / speed, Text = c.Text }; if (c.Words != null) { q.Words = c.Words.Select(w => new[] { offset + (w[0] - a) / speed, offset + (w[1] - a) / speed }).ToList(); q.WordText = c.WordText; }
+      yield return q;
     }
   }
   public static List<Cue> Merge(List<Cue> l) {   // 이어진 구간에서 둘로 갈라진 같은 대사는 다시 하나로

@@ -33,7 +33,7 @@ $files=@(
   'portable_config/scripts/hongrangi-tools.lua','portable_config/scripts/hongrangi-transport.lua',
   'portable_config/teureum-panorama.glsl','portable_config/scripts/hongrangi-quick.lua','사용설명서.txt','라이선스/NOTICE.txt',
   'portable_config/scripts/hongrangi-cut.lua','cut/asr.py','cut/ai.py','라이선스/Real-ESRGAN.txt',
-  'src/cut/Ai.cs','src/cut/Analyze.cs','src/cut/Cli.cs','src/cut/Core.cs','src/cut/Mp4.cs','src/cut/Player.cs','src/cut/Render.cs','src/cut/Share.cs','src/cut/Stub.cs','src/cut/Subs.cs','src/cut/Timeline.cs','src/cut/Ui.cs','src/cut/UiTest.cs','src/cut/build.ps1','src/cut/ui.xaml',
+  'src/cut/Ai.cs','src/cut/Analyze.cs','src/cut/Cli.cs','src/cut/Core.cs','src/cut/Fx.cs','src/cut/Look.cs','src/cut/Mp4.cs','src/cut/Player.cs','src/cut/Render.cs','src/cut/Share.cs','src/cut/Stub.cs','src/cut/Subs.cs','src/cut/Timeline.cs','src/cut/Ui.cs','src/cut/UiTest.cs','src/cut/build.ps1','src/cut/ui.xaml',
   'Build-Portable.ps1','GUIDE.en.md','CHANGELOG.md','LICENSE'
 )
 foreach($rel in $files){if(!(Test-Path -LiteralPath (Join-Path $PSScriptRoot $rel) -PathType Leaf)){throw "Missing source: $rel"}}

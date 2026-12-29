@@ -1,4 +1,4 @@
-// 시간 막대: 장면 띠, 소리 파형, 남긴 구간, 고른 구간, 재생 위치
+﻿// 시간 막대: 장면 띠, 소리 파형, 남긴 구간, 고른 구간, 재생 위치
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -12,11 +12,12 @@ using System.Windows.Media.Imaging;
 
 class Timeline : FrameworkElement {
   public Media M; public Wave W; public List<Seg> Segs = new List<Seg>(); public int Src; public Seg Active; public List<double[]> Ghost = new List<double[]>(); public List<Mark> Marks = new List<Mark>();
+  public List<Fx> Fxs = new List<Fx>(); public Fx FxOn;
   public double Pos, SelA = -1, SelB = -1, From, Span = 1;
   public event Action<double> Seek; public event Action Selected; public event Action<Seg, bool> Edited; public event Action EditBegin;
   static Brush B(string c) { var b = (Brush)new BrushConverter().ConvertFromString(c); b.Freeze(); return b; }
   static Pen P(string c, double w) { var p = new Pen(B(c), w); p.Freeze(); return p; }
-  static readonly Brush bg = B("#141925"), cover = B("#C8141925"), wave = B("#FFC69C"), waveOff = B("#4A566F"), dim = B("#8E9AB2"), sel = B("#40FFAA77"), ghost = B("#59FF6F61"), hot = B("#FFAA77"), white = B("#FFF6E8");
+  static readonly Brush bg = B("#141925"), cover = B("#C8141925"), wave = B("#FFC69C"), waveOff = B("#4A566F"), dim = B("#8E9AB2"), sel = B("#40FFAA77"), ghost = B("#59FF6F61"), hot = B("#FFAA77"), fxB = B("#7CC4FF"), white = B("#FFF6E8");
   static readonly Pen line = P("#2B3447", 1), edge = P("#FFAA77", 2), actP = P("#FFF6E8", 2), headP = P("#FFFFFF", 1.6), markP = P("#7FA7FF", 1);
   const double R = 22, F = 58; double WaveTop { get { return R + F + 4; } } double H { get { return ActualHeight - 6; } }
   static readonly Typeface face = new Typeface("Malgun Gothic");
@@ -60,6 +61,7 @@ class Timeline : FrameworkElement {
     // 뺀 곳은 어둡게
     double last = 0; foreach (var s in mine) { if (s.A > last) Fill(g, cover, last, s.A, R, h); last = Math.Max(last, s.B); } if (last < M.Duration) Fill(g, cover, last, M.Duration, R, h);
     foreach (var x in Ghost) Fill(g, ghost, x[0], x[1], WaveTop, h);
+    foreach (var f in Fxs) if (f.Kind != "focus" && f.Kind != "crop" && f.On(Src, 0, M.Duration)) Fill(g, f == FxOn ? white : fxB, f.A, Math.Min(f.B, M.Duration), WaveTop - 3, WaveTop + (f == FxOn ? 2 : 1));
     foreach (var m in Marks) { double x = X(m.T); if (x >= 0 && x <= w) g.DrawLine(markP, new Point(x, R + F), new Point(x, R + F + 8)); }
     foreach (var s in mine) { double a = X(s.A), b = X(s.B); if (b < 0 || a > w) continue; g.DrawRoundedRectangle(null, s == Active ? actP : edge, new Rect(new Point(a + 1, R + 1), new Point(Math.Max(a + 2, b - 1), h - 1)), 5, 5); }
     if (SelA >= 0 && SelB > SelA) { Fill(g, sel, SelA, SelB, R, h); foreach (double t in new[] { SelA, SelB }) g.DrawRectangle(white, null, new Rect(X(t) - 1.5, R, 3, h - R)); }

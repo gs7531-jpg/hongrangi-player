@@ -647,6 +647,55 @@ do
   mp.register_event('playback-restart',function() changed() end)
 end
 
+-- 말 없는 곳 빨리 넘기기: 소리가 0.4초 넘게 조용하면 빠르게 감고, 말이 나오면 원래 속도로 돌아온다
+local skipping,base,quick,from,saved,remember=false,nil,nil,nil,0,false
+local skipFilter='hr_skip'
+local function skipEnd()
+  if not base then return end
+  local now=num('time-pos',from)
+  if from and now>from then saved=saved+(now-from)*(1/base-1/quick) end
+  if math.abs(num('speed',1)-quick)<.001 then mp.set_property_number('speed',base) end
+  base=nil;from=nil
+end
+-- 필터는 재생보다 앞서 읽는다. 그래서 찾은 시각을 적어 두고 재생이 그 자리에 왔을 때 바꾼다
+local quiet={}
+local function skipSeen(_,m)
+  if not skipping or type(m)~='table' then return end
+  local a,b=tonumber(m['lavfi.silence_start']),tonumber(m['lavfi.silence_end'])
+  local last=quiet[#quiet]
+  if a and (not last or a>last.a+.01) then
+    if last and not last.b then last.b=(b and b>last.a and b<=a) and b or last.a end
+    last={a=a};quiet[#quiet+1]=last;if #quiet>40 then table.remove(quiet,1) end end
+  if b and last and not last.b and b>last.a then last.b=b end
+end
+local function skipAt(_,t)
+  if not skipping or not t then return end
+  local on=false
+  for _,q in ipairs(quiet) do if t>=q.a+.12 and (not q.b or t<q.b-.15) then on=true end end
+  if on and not base and not mp.get_property_native('pause') then
+    base=num('speed',1);quick=limit(base*5,base,8);from=t
+    if quick>base then mp.set_property_number('speed',quick) else base=nil end
+  elseif not on and base then skipEnd() end
+end
+local function skipLost() skipEnd();quiet={} end
+bind('skip-silence',function()
+  if skipping then
+    skipping=false;skipEnd();mp.unobserve_property(skipSeen);mp.unobserve_property(skipAt);quiet={};mp.commandv('af','remove','@'..skipFilter)
+    if remember then mp.commandv('change-list','watch-later-options','append','speed') end
+    notify(saved>=1 and string.format('말 없는 곳 빨리 넘기기 끔 · %d초 아낌',math.floor(saved+.5)) or '말 없는 곳 빨리 넘기기 끔');return
+  end
+  if not ready() then return end
+  if num('aid')<1 then notify('소리가 없는 영상입니다');return end
+  if not mp.commandv('af','pre','@'..skipFilter..':lavfi=[silencedetect=noise=-38dB:duration=0.4]') then notify('이 소리에서는 쓸 수 없습니다');return end
+  -- 빨리 감는 중에 끄면 그 속도가 이어보기에 남으므로, 켜 둔 동안은 속도를 적지 않는다
+  remember=false;for _,o in ipairs(mp.get_property_native('watch-later-options') or {}) do if o=='speed' then remember=true end end
+  if remember then mp.commandv('change-list','watch-later-options','remove','speed') end
+  skipping=true;saved=0;mp.observe_property('af-metadata/'..skipFilter,'native',skipSeen);mp.observe_property('time-pos','number',skipAt)
+  mp.osd_message('말 없는 곳 빨리 넘기기  ·  Alt+K로 끄기',2.4)
+end)
+mp.register_event('seek',skipLost)
+mp.register_event('end-file',skipLost)
+
 local function hub()
   local loopactive=num('ab-loop-a',-1)>=0
   local aspect={}
@@ -657,6 +706,7 @@ local function hub()
   menu('재생 도구',{
     {'시간으로 이동','G',openJump,false,false,'schedule'},
     {'재생 속도',string.format('%.2f×',num('speed',1)),speed,false,false,'speed'},
+    {'말 없는 곳 빨리 넘기기','Alt+K',run('hongrangi_tools/skip-silence'),skipping,false,'fast_forward'},
     {'미니 모드','P',mini,small~=nil,false,'picture_in_picture_alt'},
     {'화면 저장','Ctrl+G',capture,false,true,'photo_camera'},
     {'영상 자르기','Ctrl+X',run('hongrangi_cut/open'),false,false,'content_cut'},

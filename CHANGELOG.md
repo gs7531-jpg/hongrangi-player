@@ -1,5 +1,14 @@
 # 틀음 변경 기록 · Changelog
 
+## [1.9.0 · 꾸미기와 빨리 넘기기](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.9.0) · 2026-12-29
+
+- 자르기 창에 **꾸미기**를 더했습니다. 모자이크, 흐리게, 색으로 덮기가 얼굴이나 번호판을 따라갑니다. 글자, 로고, 배경 음악, 소리 끄기, 삐 소리도 넣습니다.
+- 화면을 쇼츠용 세로 9:16, 정사각, 가로로 바꿉니다. 고른 사람을 따라가며 담을 수 있습니다. 밝기, 대비, 색 진하기, 손떨림 줄이기와 어둡게 또는 하얗게 넘어가는 효과도 있습니다.
+- 무손실로 저장하면 꾸민 부분만 다시 만들고 나머지는 원본 그대로 옮깁니다.
+- 구간마다 속도를 따로 정합니다. 말 없는 곳을 잘라내는 대신 4배로 빨리 감을 수 있습니다. 재생 중에는 **Alt+K**로 말 없는 곳을 빨리 넘깁니다.
+- 새기는 자막의 모양 다섯 가지와 말하는 단어 강조, GIF·WebP 저장, 미리보기 속도(`[`, `]`)를 더했습니다.
+- Masks that follow faces, text, logos, music, vertical reframing, color, stabilization, fades, per-range speed, silence skipping while watching (Alt+K), caption styles and GIF/WebP export. Lossless export re-encodes only the decorated parts.
+
 ## [1.8.1 · 화질 키우기와 색 수정](https://github.com/gs7531-jpg/hongrangi-player/releases/tag/v1.8.1) · 2026-12-28
 
 - **AI로 2배·4배 키우기**가 저장 단계에서 실패하던 문제를 고쳤습니다. 1.7.0부터 1.8.0까지 해당합니다.

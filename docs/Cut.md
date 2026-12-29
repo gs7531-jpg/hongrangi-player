@@ -1,4 +1,4 @@
-# 틀음 1.8.1 · 자르기 창의 기능과 시험
+# 틀음 1.9.0 · 자르기 창의 기능과 시험
 
 보던 영상에서 **Ctrl+X**를 누르면 자르기 창이 열립니다. 자세한 조작은 [사용설명서](../사용설명서.txt)에 있습니다.
 
@@ -7,11 +7,16 @@
 | 화질 그대로 자르기 | **무손실**로 저장합니다. 고른 프레임에서 정확히 자르고, 자른 자리의 몇 프레임만 다시 만듭니다. |
 | 합치기 | **합치기**에서 파일을 한꺼번에 고르고, 끌어서 순서를 정합니다. 이름순이나 날짜순으로도 놓입니다. 크기, 코덱, 프레임 속도, 소리 형식이 달라도 하나로 이어지고, 규격이 다른 쪽만 다시 만듭니다. |
 | 나누기 | **나누기**에서 개수, 분, 초, 용량, 챕터, 장면 가운데 하나를 고릅니다. 여러 파일을 넣으면 파일마다 제 이름으로 나눕니다. |
+| 얼굴과 번호판 가리기 | **꾸미기**에서 모자이크, 흐리게, 색으로 덮기를 고르고 상자를 맞춘 뒤 **따라가기**를 누릅니다. |
+| 글자, 로고, 음악 넣기 | **꾸미기**에서 넣고 화면에서 끌어 자리를 잡습니다. 말할 때 음악을 낮출 수 있습니다. |
+| 쇼츠용 세로 화면 | **꾸미기**의 화면 비율에서 9:16을 고릅니다. **사람 따라가며 담기**로 고른 사람을 화면에 담습니다. |
+| 색, 흔들림, 넘어가는 효과 | **꾸미기**에서 밝기, 대비, 색 진하기를 바꾸고 손떨림을 줄입니다. 구간 사이를 어둡게 또는 하얗게 넘깁니다. |
+| 구간별 속도 | **구간**에서 하나씩 정하거나, **자동 찾기**에서 말 없는 곳만 4배로 감습니다. |
 | 글을 지워 영상 자르기 | **대사**에서 자막을 열거나 말소리를 받아쓴 뒤, 지울 대사를 고릅니다. |
 | 번역과 화자 | 13개 언어로 옮기고, 번역만 또는 원문과 두 줄로 넣습니다. 목소리를 나눠 한 사람의 대사만 남길 수 있습니다. |
 | 요약, 챕터, 명장면, 퀴즈 | **요약**에서 만듭니다. 챕터로 나누어 저장하거나 명장면만 남깁니다. |
 | 덜어 내기 | **자동 찾기**가 말 없는 곳, 군말, 장면 전환, 검은 화면을 찾습니다. |
-| 변환 | H.264, HEVC, AV1, 목표 용량, 배속, 방향, AI로 2배·4배 키우기, 소리만 뽑기를 지원합니다. |
+| 변환 | H.264, HEVC, AV1, 목표 용량, 배속, 방향, AI로 2배·4배 키우기, 소리만 뽑기, GIF와 WebP 저장을 지원합니다. |
 | 휴대폰으로 보내기 | 저장한 파일 옆의 단추를 누르고 QR을 찍습니다. 같은 와이파이 안에서만 열리고, 판을 닫으면 연결도 닫힙니다. |
 
 ## AI 준비
@@ -26,12 +31,15 @@ Windows 11, Core i5-14600KF 한 대에서 합성 영상과 합성 음성으로 �
 - **이어 붙이기와 형식**: 회전 정보가 다른 파일, 소리 트랙의 순서와 언어, HDR과 SDR 섞기, 비정방 화소, 내장 자막, PCM과 FLAC, 이름이 겹치는 저장, 취소, 깨진 입력을 확인했습니다.
 - **창 조작**: 구간 고르기, 되돌리기, 대사로 자르기, 화자별로 남기기, 번역, 챕터 나누기, 작업 저장과 다시 열기, QR 전송의 이어받기와 닫힘을 실제 창에서 눌러 확인했습니다.
 - **합치기와 나누기**: 순서 바꾸기, 같은 규격 두 파일을 다시 만들지 않고 합치기, 규격이 다른 세 파일 합치기, 개수·시간·챕터·장면으로 나누기를 실제 창에서 저장까지 했습니다. 용량 나누기는 MP4와 TS를 1 MB로, open-GOP MKV를 4 MB로 나누어 모든 조각이 정한 용량 아래인지 재었습니다. MP3, WAV, FLAC도 1 MB로 나누어 재었습니다.
-- **그래픽카드와 AI로 키우기**: NVIDIA로 H.264, H.265, AV1을 변환하고, 2배와 4배 키우기를 배속, 자막 새기기, 10초 가까운 영상까지 저장해 프레임 수와 크기를 확인했습니다.
+- **꾸미기**: 여덟 가지 형식(H.264, 회전 정보가 있는 영상, TS, HEVC, open-GOP, AV1, VP9, 10비트)을 무손실로 저장해, 가린 자리만 바뀌고 다른 때와 다른 곳은 원본과 같은지 프레임마다 견주었습니다. 따라가기, 글자와 그림, 화면 비율, HDR, 색, 흔들림, 자막 모양, 음악, 삐 소리, 구간별 속도, GIF와 WebP도 저장한 파일을 재어 확인했습니다. 창에서도 상자를 끌어 놓고 저장했습니다.
+- **그래픽카드와 AI로 키우기**: NVIDIA로 H.264, H.265, AV1을 변환하고, 2배와 4배 키우기를 배속, 자막 새기기, 10초 가까운 영상까지 저장해 프레임 수와 크기를 확인했습니다. 가리기, 그림, 자막, 세로 화면, 손떨림 줄이기를 함께 썼을 때도 저장한 화면을 재었습니다.
 - **색**: 색 표시가 있거나 없는 HD·SD 영상을 세 코덱으로 바꾸고 크기를 늘리고 줄여, 결과의 색을 원본과 견주었습니다. 일반 변환 15건의 차이는 0이었습니다. 색 표시와 크기가 다른 파일 합치기, RGB 영상, 원본 그대로 자른 이음매도 재었습니다. AI로 키우기는 모델의 특성으로 단색이 조금 달라질 수 있습니다.
 - **AI 준비**: 빈 폴더에 실행 환경을 새로 설치하고, 중간에 끊긴 파일을 이어받아 받아쓰기, 화자 구분, 번역까지 돌렸습니다. 요약은 영어와 한국어 대본으로 실제 모델을 돌렸고, 2분 남짓한 영상 하나에 CPU로 약 2분이 걸렸습니다.
 
 ## 알아 둘 점
 
+- 따라가기는 상자 안의 무늬를 쫓습니다. 다른 물체에 가려지거나 모습이 크게 바뀌면 놓칠 수 있습니다. 가린 영상은 공개하기 전에 처음부터 끝까지 보고, 빠진 곳에서 상자를 끌어 고치세요.
+- GIF와 WebP는 60초까지 저장합니다.
 - MPEG-2, 인터레이스 영상은 이어진 규격을 맞추기 위해 다시 만들어질 수 있습니다. 저장 목록에 원본 그대로 옮긴 비율이 나옵니다.
 - RGB로 저장된 영상은 무손실을 골라도 고화질 H.264로 다시 만듭니다. 저장 목록에 적습니다.
 - 용량 나누기는 무손실로 저장할 때 맞습니다. 키프레임에서 끊으므로 조각마다 크기가 다르고, 키프레임 간격에 견주어 용량을 아주 작게 적으면 넘을 수 있습니다. 넘으면 저장 목록에 적습니다.
@@ -41,4 +49,4 @@ Windows 11, Core i5-14600KF 한 대에서 합성 영상과 합성 음성으로 �
 
 ## English
 
-Press **Ctrl+X** in the player to cut, join, split, convert or caption a local video. Split by count, minutes, seconds, file size, chapters or scene changes. Lossless export is frame accurate and re-encodes only the frames around each cut. Transcription, speaker labels, translation and summaries run on the local CPU after a one-time download that you choose. Models and the Python package are checked against pinned hashes. The remaining Python libraries are installed from PyPI at pinned versions. The tests above used synthetic media on one Windows 11 PC. Machine-written text can be wrong, so check names and numbers against the audio.
+Press **Ctrl+X** in the player to cut, join, split, convert, decorate or caption a local video. Masks follow the area you mark, so watch the full result before sharing it. Split by count, minutes, seconds, file size, chapters or scene changes. Lossless export is frame accurate and re-encodes only the frames around each cut. Transcription, speaker labels, translation and summaries run on the local CPU after a one-time download that you choose. Models and the Python package are checked against pinned hashes. The remaining Python libraries are installed from PyPI at pinned versions. The tests above used synthetic media on one Windows 11 PC. Machine-written text can be wrong, so check names and numbers against the audio.

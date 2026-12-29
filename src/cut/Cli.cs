@@ -26,8 +26,9 @@ static class Cli {
       var j = U.Obj(U.Json(File.ReadAllText(job, Encoding.UTF8))); var o = new Options(); Fill(o, U.Obj(U.Get(j, "options")));
       var src = U.Arr(U.Get(j, "sources")).Select(x => Media.Open(U.S(x), null)).ToList(); var subs = U.Arr(U.Get(j, "subs")).Select(x => U.S(x)).ToList();
       var cues = src.Select((m, i) => i < subs.Count && subs[i].Length > 0 ? SubFile.Read(subs[i]) : null).ToList();
-      var segs = U.Arr(U.Get(j, "segs")).Select(x => { var a = U.Arr(x).ToArray(); return new Seg { Src = (int)U.L(a[0]), A = U.D(a[1]), B = U.D(a[2]) }; }).ToList();
-      var res = new Renderer { Sources = src, Cues = cues, O = o }.Run(segs, U.Free(U.S(U.Get(j, "output"))));
+      var segs = U.Arr(U.Get(j, "segs")).Select(x => { var a = U.Arr(x).ToArray(); return new Seg { Src = (int)U.L(a[0]), A = U.D(a[1]), B = U.D(a[2]), Speed = a.Length > 3 ? U.D(a[3]) : 1 }; }).ToList();
+      var fx = U.Arr(U.Get(j, "fx")).Select(x => Fx.Load(x)).Where(x => x != null).ToList(); foreach (var f in fx) if (f.Style == "follow") { double lost; f.Path = Follow.Run(src[f.Src], f.A, Math.Min(f.B, src[f.Src].Duration), f.X, f.Y, f.W, f.H, null, null, out lost); r["path_" + fx.IndexOf(f)] = f.Path.Select(p => (object)p).ToArray(); r["lost"] = lost; }
+      var res = new Renderer { Sources = src, Cues = cues, Fx = fx, O = o }.Run(segs, U.Free(U.S(U.Get(j, "output"))));
       r["ok"] = true; r["path"] = res.Path; r["sub"] = res.SubPath; r["note"] = res.Note; r["frames"] = res.Frames; r["copied"] = res.Copied; r["checked"] = res.Checked; r["seconds"] = res.Seconds; r["duration"] = res.Duration;
     } catch (Exception e) { r["ok"] = false; r["error"] = e.Message; if (!(e is CutError)) r["trace"] = e.ToString(); }
     File.WriteAllText(outp, U.ToJson(r), new UTF8Encoding(false)); return (bool)r["ok"] ? 0 : 1;
